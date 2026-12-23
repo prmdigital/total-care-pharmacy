@@ -8,7 +8,8 @@ Plain HTML, CSS and JavaScript. Upload the `public` folder to any web host.
 - Check the site: `python tests/check.py` (needs Playwright and Chrome). Compare wording with CityMed: `python tests/originality.py`
 
 ## Before launch
-1. Fill in the street address, postal code, hours and `BASE_URL` in `src/config.py`.
+0. Set `PREVIEW = False` in `src/config.py` so search engines can list the site.
+1. Fill in the hours and `BASE_URL` in `src/config.py`.
 2. Set `FORM_ENDPOINT` to a secure service suited to health information. Until then, forms send nothing and ask people to call.
 3. Have a pharmacist confirm every service, price and coverage statement.
 4. Have the privacy and terms pages reviewed for BC privacy law.
