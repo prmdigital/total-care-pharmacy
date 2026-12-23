@@ -3,7 +3,7 @@ import asyncio, sys, pathlib, threading, functools, http.server
 from urllib.parse import urljoin, urlparse
 from playwright.async_api import async_playwright
 PUB=pathlib.Path(__file__).parents[1]/"public"; MODE=sys.argv[1] if len(sys.argv)>1 else "all"; SHOT=sys.argv[2] if len(sys.argv)>2 else None
-SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","first-nations-benefits.html","refill.html","services/index.html")
+SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html")
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 class Srv(http.server.ThreadingHTTPServer): request_queue_size=128
