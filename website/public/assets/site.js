@@ -1,0 +1,13 @@
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const nav=$('.nav'),burger=$('.burger'),drop=$('.drop'),dbtn=$('.drop>button');
+const setMenu=o=>{nav.classList.toggle('show',o);burger.setAttribute('aria-expanded',o)},setDrop=o=>{drop.classList.toggle('open',o);dbtn.setAttribute('aria-expanded',o)};
+burger.onclick=()=>setMenu(!nav.classList.contains('show'));dbtn.onclick=()=>setDrop(!drop.classList.contains('open'));
+document.addEventListener('click',e=>{if(!drop.contains(e.target))setDrop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drop.classList.contains('open')){setDrop(false);dbtn.focus()}else if(nav.classList.contains('show')){setMenu(false);burger.focus()}}});
+const help=$('.help');$('.helpb').onclick=()=>help.showModal();$('.help header button').onclick=()=>help.close();help.onclick=e=>{if(e.target===help)help.close()};
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.svc a').forEach(a=>a.hidden=b.dataset.c!=='all'&&a.dataset.c!==b.dataset.c)});
+$$('form.form').forEach(f=>{const topic=new URLSearchParams(location.search).get('for'),sel=f.elements.topic;if(topic&&sel&&[...sel.options].some(o=>o.value===topic))sel.value=topic;
+f.addEventListener('submit',async e=>{e.preventDefault();const m=$('.result',f),say=(t,bad)=>{m.className='full msg result'+(bad?' err':'');m.textContent=t;m.focus()};const url=f.dataset.endpoint,tel=f.dataset.phone;
+if(!url)return say(`Online requests are not open yet, so nothing was sent. Please call us at ${tel}.`,true);
+if(f.elements.website.value)return;const b=$('button[type=submit]',f);b.disabled=true;
+try{const r=await fetch(url,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});if(!r.ok)throw 0;f.reset();say('We have your request. We will call you to confirm.')}catch{say(`Your request did not go through. Please try again, or call us at ${tel}.`,true)}b.disabled=false})});

@@ -1,0 +1,15 @@
+# Total Care Pharmacy website
+
+Plain HTML, CSS and JavaScript. Upload the `public` folder to any web host.
+
+- Change phone, address, hours, form address and web address: `src/config.py`
+- Change service pages: `src/services.py`. Articles and home questions: `src/pages.py`. Other pages: `src/build.py`
+- Rebuild after any change: `python src/build.py`
+- Check the site: `python tests/check.py` (needs Playwright and Chrome). Compare wording with CityMed: `python tests/originality.py`
+
+## Before launch
+1. Fill in the street address, postal code, hours and `BASE_URL` in `src/config.py`.
+2. Set `FORM_ENDPOINT` to a secure service suited to health information. Until then, forms send nothing and ask people to call.
+3. Have a pharmacist confirm every service, price and coverage statement.
+4. Have the privacy and terms pages reviewed for BC privacy law.
+5. Have First Nations community members or an advisor review the artwork, wording and land acknowledgement. Confirm who drew the logo eagle.

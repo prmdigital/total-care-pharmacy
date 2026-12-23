@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.claude/settings.local.json
+Thumbs.db
+.DS_Store
