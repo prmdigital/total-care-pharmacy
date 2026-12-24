@@ -74,7 +74,8 @@ async def main():
         br=await pw.chromium.launch(channel="chrome"); sem=asyncio.Semaphore(4); ctx=await br.new_context(); await ctx.route("**/fonts.g*/**",fonts)
         if MODE!="pages": await flows(br)
         if MODE!="flows": await asyncio.gather(*[one(ctx,sem,p) for p in pages])
-        await br.close()
+        try: await asyncio.wait_for(br.close(),10)  # every check is done by now; a busy computer can stall here
+        except Exception as x: print('note: the test browser was slow to close',type(x).__name__)
     n=0
     for l in links:
         u=urlparse(l)
