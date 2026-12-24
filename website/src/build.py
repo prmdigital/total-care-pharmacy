@@ -108,7 +108,7 @@ for s in S:
 page("prescriptions.html","Prescriptions, refills and transfers | Total Care Pharmacy","How to fill, refill or move a prescription at Total Care Pharmacy on East Hastings in Vancouver.",
  head("Prescriptions","New prescription, refill, or moving from somewhere else. Here is how it works.",art="pharmacist")+layout(
  P("Your prescriber can send a prescription straight to us, or you can bring in the paper copy. Before you take anything new, a pharmacist will explain what it is for, how to take it, and what to watch out for.")+
- block("steps","Filling a prescription",[("Get it to us","Sent by your prescriber, or brought in by you."),("We check it","We look at your allergies, your other medicines and your coverage."),("We talk","You hear how to take it, and can ask anything."),("You choose","Pick up at the counter, or ask about delivery.")])+
+ block("steps","Filling a prescription",[("Get it to us","Your prescriber sends it here, or you bring it in yourself."),("We check it","We look at your allergies, other medicines and coverage."),("We talk it over","You hear how to take it, and you can ask us any question."),("You choose","Pick it up at our counter, or ask our team about delivery.")])+
  block("split","Refill or renewal?",[("A refill",["your prescription has repeats left","give us the number on the label","call when you have about a week left"]),("A renewal",["no repeats are left","a pharmacist may be able to renew it","we contact your prescriber if we cannot"])])+
  block("note","Do not run out","If you are down to your last few doses, call us now. In many cases a pharmacist can give you enough to get by.")+
  f'<section><h2>Make it easier</h2>{svc([BY[k] for k in("prescription-delivery","blister-packs","prescription-renewals","medication-reviews")])}</section>'+
@@ -128,7 +128,7 @@ page("careers.html","Work with us | Total Care Pharmacy","Interested in working 
  head("Work with us","We look for kind, careful people who want to serve this community.",art="pharmacist")+layout(
  P("We would like to hear from pharmacists, pharmacy technicians, assistants, delivery drivers and students. People of every background are welcome to apply.")+
  block("list","What matters to us",["you treat every person at the counter with dignity","you double-check your work","you are willing to learn about the people we serve","you speak up when something is not right"])+
- block("steps","How to apply",[("Call or drop in","Ask for the pharmacy manager."),("Bring your resume","Tell us what kind of work and hours you are looking for."),("Come for a talk","We will show you around, and you can ask us questions too.")]),side()))
+ block("steps","How to apply",[("Call or drop in","Ask for the manager, either by phone or at the counter."),("Bring your resume","Tell us the kind of work and the hours you are looking for."),("Come for a talk","We will show you around, and you can ask questions too.")]),side()))
 
 # Forms
 def field(n,l,t="text",req=True,full=False,hint="",extra=""):
