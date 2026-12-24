@@ -2,7 +2,7 @@
 import json, os, pathlib, re, shutil
 from html import escape as e
 import config as C
-from art import SPRITE, STRIP, ic, use
+from art import SPRITE, ic, use
 from services import S, CATS
 from pages import ARTS, HOMEFAQ
 SRC=pathlib.Path(__file__).parent; OUT=pathlib.Path(os.environ.get("TEST_OUT",SRC.parent/"public")); A=OUT/"assets"; A.mkdir(parents=True,exist_ok=True)
@@ -64,7 +64,7 @@ def page(path,title,desc,body,cta=True,schema=None):
     (OUT/path).write_text(html,encoding="utf8"); PAGES.append(path)
 def head(h1,lead,crumbs=(),art="reading",task=False):
     c="".join(f'<a href="@/{h}">{n}</a><span aria-hidden="true">/</span>' for h,n in [("index.html","Home"),*crumbs])
-    return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{pic(art,"hpic",False)}</div>{STRIP.replace("VAR","#f1f0e8")}</div>'
+    return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{pic(art,"hpic",False)}</div></div>'
 def faq(q,h="Questions people ask"): return f'<section class="faq"><h2>{h}</h2>'+"".join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</section>'
 def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/services/{s["slug"]}.html">{pic(LEAD[s["slug"]],**CARD)}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
 def steps(x): return '<ol class="steps">'+"".join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a,b in x)+'</ol>'

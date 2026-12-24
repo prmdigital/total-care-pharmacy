@@ -7,17 +7,6 @@ def _cv(p): return re.sub(r'fill="(#\w+)"',lambda m:f'style="fill:var({V[m[1]]})
 def _sym(i,vb,ix): return f'<symbol id="{i}" viewBox="{vb}">'+"".join(_cv(P[k]) for k in ix)+"</symbol>"
 SPRITE='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+_sym("eagle","0 0 1226 386",[k for k in range(50,85) if k not in(55,56)])+_sym("cedars","950 344 238 258",[32])+"</defs></svg>"
 def use(i,cls): return f'<svg class="{cls}" aria-hidden="true"><use href="#{i}"/></svg>'
-def ridge(peaks,h,fill):
-    pts=[]
-    for i,(x,y) in enumerate(peaks):
-        pts.append((x,y))
-        if i<len(peaks)-1:
-            x2,y2=peaks[i+1]; pts.append(((x+x2)/2-(y2-y)*.35,max(y,y2)+abs(x2-x)*.26))
-    return f'<path fill="{fill}" d="M{peaks[0][0]} {h}L'+" ".join(f"{a:.0f} {b:.0f}" for a,b in pts)+f' {peaks[-1][0]} {h}Z"/>'
-HERO=f'''<svg class="scene" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-{ridge([(-80,160),(180,90),(420,150),(690,60),(960,110),(1200,10),(1520,90)],460,"#cbd5cd")}{ridge([(-120,230),(90,190),(360,230),(600,170),(860,210),(1090,110),(1330,160),(1560,120)],460,"#9fb1a4")}{ridge([(-100,320),(220,280),(520,315),(780,260),(1010,290),(1260,210),(1540,260)],460,"#5f7d69")}
-<path d="M0 364C240 340 420 366 700 358S1200 340 1440 360V460H0Z" fill="#407c85"/><path d="M90 394h250M480 408h330M960 388h210" stroke="#c0d3d8" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'''
-STRIP=f'''<svg class="strip" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{ridge([(-80,90),(200,40),(480,95),(760,30),(1040,85),(1290,20),(1540,70)],180,"#cbd5cd")}{ridge([(-80,130),(130,85),(420,140),(690,90),(980,135),(1230,80),(1540,120)],180,"#9fb1a4")}<path d="M0 158C300 128 600 168 900 148S1300 138 1440 154V181H0Z" fill="VAR"/></svg>'''
 IC=dict(pill='<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/>',
 truck='<path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
 swap='<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',repeat='<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>',
