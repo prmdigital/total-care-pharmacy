@@ -53,5 +53,6 @@ footer{background:var(--f);color:#fff}.cta+footer,main:has(>.cta:last-child)+foo
 @media(max-width:600px){.svc{gap:12px}.svc a{flex-direction:row}.svc img{width:122px;flex:none;aspect-ratio:auto;min-height:122px;object-position:center}.svc a>div{padding:14px 16px;align-self:center}}
 @media(max-width:420px){footer .wrap{gap:28px 20px}footer .wrap>div:nth-child(4){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media(max-width:359px){.logo img{width:160px;height:33px}}
+@media(max-width:379px){.logo img{width:186px;height:38px}}
+@media(max-width:359px){.logo img{width:148px;height:30px}.util .wrap{gap:10px}.util,.util a,.util span{font-size:14px}}
 @media print{.head,.util,.bar,footer,.side{display:none}}
