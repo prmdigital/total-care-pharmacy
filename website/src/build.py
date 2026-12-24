@@ -5,23 +5,28 @@ import config as C
 from art import SPRITE, HERO, STRIP, ic, use
 from services import S, CATS
 from pages import ARTS, HOMEFAQ
-from illus import ILLUS
 SRC=pathlib.Path(__file__).parent; OUT=pathlib.Path(os.environ.get("TEST_OUT",SRC.parent/"public")); A=OUT/"assets"; A.mkdir(parents=True,exist_ok=True)
 C.FORM_ENDPOINT=os.environ.get("TEST_FORM",C.FORM_ENDPOINT); ON=bool(C.FORM_ENDPOINT)  # ON: online forms. Off: call-us panels.
 (OUT/"services").mkdir(exist_ok=True); (OUT/"resources").mkdir(exist_ok=True)
 for f in("site.css","site.js","logo-label.svg"): shutil.copy(SRC/f,A/f)
-(A/"photos").mkdir(exist_ok=True); (A/"illus").mkdir(exist_ok=True)
-for f in (SRC/"photos").glob("*.jpg"): shutil.copy(f,A/"photos"/f.name)
-for k,v in ILLUS.items(): (A/"illus"/f"{k}.svg").write_text(v,encoding="utf8")
+(A/"photos").mkdir(exist_ok=True)
+for f in (SRC/"photos").glob("*.jpg"):
+    shutil.copy(f,A/"photos"/f.name); small=A/"photos"/f"{f.stem}-640.jpg"
+    try:  # small copy for cards and phones
+        from PIL import Image
+        Image.open(f).convert("RGB").resize((640,480),Image.LANCZOS).save(small,quality=74,optimize=True,progressive=True)
+    except ImportError:
+        print("Pillow is not installed, so small photos are full size:",f.name); shutil.copy(f,small)
 (A/"icon.svg").write_text((SRC/"logo-mark.svg").read_text(encoding="utf8"),encoding="utf8")
 TEL="tel:+1"+re.sub(r"\D","",C.PHONE); CAT=dict(CATS); BY={s["slug"]:s for s in S}; PAGES=[]
 NAV=[("prescriptions.html","Prescriptions"),("SERV","Services"),("resources/index.html","Resources"),("about.html","About"),("contact.html","Contact")]
-PHOTOS=dict(advice="A pharmacist showing a pill bottle to a customer",shelves="A pharmacist taking medicine from a shelf",pharmacist="A pharmacist reaching for a box on a shelf",choosing="Two people reading the label on a product",organizer="A weekly pill organizer",capsules="Orange and white capsules spilling from a bottle",monitor="A blood pressure cuff and monitor on an arm",vaccine="A bandage going on after a vaccine",mortar="Hands using a mortar and pestle",wheelchair="A woman walking with a man who is pushing a wheelchair",suitcase="Someone packing a suitcase",vancouver="Vancouver towers with mountains behind")
-# Which photo leads each service page. Services not listed use their illustration.
-LEAD={"prescription-renewals":"shelves","blister-packs":"organizer","compounding":"mortar","minor-ailments":"choosing","blood-pressure-checks":"monitor","home-monitoring":"monitor","medical-supplies":"wheelchair","flu-and-routine-vaccines":"vaccine","publicly-funded-vaccines":"vaccine","travel-health":"suitcase"}
-def pic(n,cls="",lazy=True):
-    if n in PHOTOS: return f'<img class="{cls} photo" src="@/assets/photos/{n}.jpg" width="1200" height="900" alt="{PHOTOS[n]}"{" loading=lazy" if lazy else ""}>'
-    return f'<img class="{cls}" src="@/assets/illus/{n}.svg" width="480" height="360" alt=""{" loading=lazy" if lazy else ""}>'
+PHOTOS=dict(advice="A pharmacist showing a pill bottle to a customer",shelves="A pharmacist taking medicine from a shelf",pharmacist="A pharmacist reaching for a box on a shelf",choosing="Two people reading the label on a product",organizer="A weekly pill organizer",capsules="Orange and white capsules spilling from a bottle",monitor="A blood pressure cuff and monitor on an arm",vaccine="A bandage going on after a vaccine",mortar="Hands using a mortar and pestle",wheelchair="A woman walking with a man who is pushing a wheelchair",suitcase="Someone packing a suitcase",vancouver="Vancouver towers with mountains behind",
+ delivery="A person handing over a parcel",consult="An older man talking with a health professional",ashtray="An ashtray full of cigarette ends",returns="Open pill bottles with tablets spilling out",vial="Gloved hands filling a syringe from a vial",flushot="A gloved hand giving a vaccine in the arm",glucose="Hands using a blood sugar meter",hands="Two people holding hands in support",phonecall="A woman smiling on a phone call",firstaid="An open first aid kit",planner="An open planner and a pen on a desk",reading="An open book, coffee and glasses",trail="A path through a green forest",aisle="A pharmacist standing between tall shelves",clinic="A smiling health professional talking with a woman")
+# The photo for each service, on its card and its page.
+LEAD={"prescription-delivery":"delivery","blister-packs":"organizer","prescription-renewals":"shelves","medication-reviews":"consult","compounding":"mortar","minor-ailments":"choosing","blood-pressure-checks":"monitor","quit-smoking":"ashtray","home-monitoring":"glucose","medical-supplies":"wheelchair","medication-return":"returns","flu-and-routine-vaccines":"flushot","publicly-funded-vaccines":"vaccine","private-vaccines":"vial","travel-health":"suitcase","opioid-agonist-treatment":"hands"}
+def pic(n,cls="",lazy=True,sizes="(max-width:900px) 92vw, 600px",alt=True):
+    return f'<img class="{cls} photo" src="@/assets/photos/{n}.jpg" srcset="@/assets/photos/{n}-640.jpg 640w, @/assets/photos/{n}.jpg 1200w" sizes="{sizes}" width="1200" height="900" alt="{PHOTOS[n] if alt else ""}"{" loading=lazy" if lazy else ""}>'
+CARD=dict(sizes="(max-width:600px) 220px, 400px",alt=False)  # the card title already names it
 def call(cls="btn",t=None): return f'<a class="{cls}" href="{TEL}">{ic("phone",20)}{t or "Call "+C.PHONE}</a>'
 def page(path,title,desc,body,cta=True,schema=None):
     r="../" if "/" in path else ""; L=lambda p:r+p
@@ -35,7 +40,7 @@ def page(path,title,desc,body,cta=True,schema=None):
     # The host shows 404.html at any depth, where relative links break, so send deep addresses to the real page.
     if path=="404.html": canon+="<script>(()=>{const s=location.pathname.split('/'),r=location.hostname.endsWith('github.io')?2:1;if(location.protocol!='file:'&&s.length>r+1)location.replace(s.slice(0,r).join('/')+'/404.html')})()</script>"
     sch=f'<script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>' if schema else ""
-    end=f'<section class="band cta"><div class="wrap duo">{pic("phone").replace("@/",r)}<div><h2>Questions? Talk to a pharmacist.</h2><p>Call, or come in and ask. You do not need an appointment to talk to us.</p><div class="acts">{call("btn lt")}<a class="btn ol" href="{L("contact.html")}">Find us</a></div></div></div></section>' if cta else '<div style="height:40px"></div>'
+    end=f'<section class="band cta"><div class="wrap duo">{pic("phonecall").replace("@/",r)}<div><h2>Questions? Talk to a pharmacist.</h2><p>Call, or come in and ask. You do not need an appointment to talk to us.</p><div class="acts">{call("btn lt")}<a class="btn ol" href="{L("contact.html")}">Find us</a></div></div></div></section>' if cta else '<div style="height:40px"></div>'
     html=f'''<!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#1c4026"><link rel="icon" href="{L("assets/icon.svg")}">
@@ -60,7 +65,7 @@ def head(h1,lead,crumbs=(),art="reading",task=False):
     c="".join(f'<a href="@/{h}">{n}</a><span aria-hidden="true">/</span>' for h,n in [("index.html","Home"),*crumbs])
     return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{pic(art,"hpic",False)}</div>{STRIP.replace("VAR","#f1f0e8")}</div>'
 def faq(q,h="Questions people ask"): return f'<section class="faq"><h2>{h}</h2>'+"".join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</section>'
-def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/services/{s["slug"]}.html">{pic(s["slug"])}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
+def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/services/{s["slug"]}.html">{pic(LEAD[s["slug"]],**CARD)}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
 def steps(x): return '<ol class="steps">'+"".join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a,b in x)+'</ol>'
 def grid(x): return '<div class="grid2">'+"".join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a,b in x)+'</div>'
 def ticks(x): return '<ul class="ticks">'+"".join(f'<li>{a}</li>' for a in x)+'</ul>'
@@ -76,7 +81,7 @@ def layout(main,sd): return f'<div class="wrap page"><div class="main">{main}</d
 P=lambda *t:"".join(f"<p>{x}</p>" for x in t)
 
 # Home
-arts=lambda items:'<div class="arts">'+"".join(f'<a href="@/resources/{a["slug"]}.html">{pic(a["art"])}<h3>{a["name"]}</h3><p>{a["short"]}</p></a>' for a in items)+'</div>'
+arts=lambda items:'<div class="arts">'+"".join(f'<a href="@/resources/{a["slug"]}.html">{pic(a["art"],**CARD)}<h3>{a["name"]}</h3><p>{a["short"]}</p></a>' for a in items)+'</div>'
 # The six services on the home page. The rest are one tap away.
 MAIN=("prescription-delivery","blister-packs","prescription-renewals","minor-ailments","flu-and-routine-vaccines","opioid-agonist-treatment")
 assert all(k in BY for k in MAIN)
@@ -93,14 +98,14 @@ schema={"@context":"https://schema.org","@type":"Pharmacy","name":C.NAME,"teleph
 
 # Services
 page("services/index.html","Pharmacy services in Vancouver | Total Care Pharmacy","Delivery, blister packs, renewals, vaccines, minor ailments, travel health and opioid agonist treatment at Total Care Pharmacy.",
- head("Services","Sixteen ways we can help. If you do not see what you need, ask us.",art="counter")+'<div class="wrap" style="padding-bottom:50px">'+"".join(f'<section style="padding-top:52px"><h2 style="margin-bottom:22px">{n}</h2>{svc([s for s in S if s["cat"]==k])}</section>' for k,n in CATS)+'</div>')
+ head("Services","Sixteen ways we can help. If you do not see what you need, ask us.",art="clinic")+'<div class="wrap" style="padding-bottom:50px">'+"".join(f'<section style="padding-top:52px"><h2 style="margin-bottom:22px">{n}</h2>{svc([s for s in S if s["cat"]==k])}</section>' for k,n in CATS)+'</div>')
 for s in S:
     same=[x for x in S if x["cat"]==s["cat"] and x is not s] or [BY["quit-smoking"],BY["medication-reviews"],BY["prescription-delivery"]]
     page(f'services/{s["slug"]}.html',f'{s["name"]} | Total Care Pharmacy Vancouver',s["short"]+" Total Care Pharmacy, East Hastings, Vancouver.",
-     head(s["h1"],s["lead"],[("services/index.html","Services")],LEAD.get(s["slug"],s["slug"])).replace('<span aria-current="page">'+s["h1"],'<span aria-current="page">'+s["name"])+layout(P(*s["intro"])+"".join(block(*b) for b in s["blocks"])+faq(s["faqs"]),side(rel(same,"Related services"),s["slug"])))
+     head(s["h1"],s["lead"],[("services/index.html","Services")],LEAD[s["slug"]]).replace('<span aria-current="page">'+s["h1"],'<span aria-current="page">'+s["name"])+layout(P(*s["intro"])+"".join(block(*b) for b in s["blocks"])+faq(s["faqs"]),side(rel(same,"Related services"),s["slug"])))
 
 page("prescriptions.html","Prescriptions, refills and transfers | Total Care Pharmacy","How to fill, refill or move a prescription at Total Care Pharmacy on East Hastings in Vancouver.",
- head("Prescriptions","New prescription, refill, or moving from somewhere else. Here is how it works.",art="shelves")+layout(
+ head("Prescriptions","New prescription, refill, or moving from somewhere else. Here is how it works.",art="pharmacist")+layout(
  P("Your prescriber can send a prescription straight to us, or you can bring in the paper copy. Before you take anything new, a pharmacist will explain what it is for, how to take it, and what to watch out for.")+
  block("steps","Filling a prescription",[("Get it to us","Sent by your prescriber, or brought in by you."),("We check it","We look at your allergies, your other medicines and your coverage."),("We talk","You hear how to take it, and can ask anything."),("You choose","Pick up at the counter, or ask about delivery.")])+
  block("split","Refill or renewal?",[("A refill",["your prescription has repeats left","give us the number on the label","call when you have about a week left"]),("A renewal",["no repeats are left","a pharmacist may be able to renew it","we contact your prescriber if we cannot"])])+
@@ -145,8 +150,8 @@ who=field("name","Full name",extra='autocomplete="name"')+field("phone","Phone n
 urgent=note("Need it today?",f"Please call us at {C.PHONE}. We may not see an online request right away.") if ON else ""
 visit=side() if ON else f'<aside class="side"><div class="card"><h3>Prefer to come in?</h3><p>{C.STREET}<br>{C.CITY}<br>{C.POSTAL}</p><p>{C.HOURS}</p><a class="btn alt" href="{C.MAP_URL}">Get directions</a></div></aside>'
 page("refill.html","Refill a prescription | Total Care Pharmacy","Ask for a prescription refill at Total Care Pharmacy in Vancouver.",head("Refill a prescription","Have your bottle or blister pack label handy.",art="capsules",task=True)+layout(form("refill",who+field("dob","Date of birth","date",hint="So we find the right record.")+select("how","How would you like it?",[("pickup","Pick up"),("delivery","Delivery")])+field("rx","Prescription numbers","area",full=True,hint="The number is on the label. You can list more than one."),"Send refill request")+urgent,visit),cta=False)
-page("transfer.html","Move your prescriptions | Total Care Pharmacy","Transfer your prescriptions to Total Care Pharmacy on East Hastings. We contact your old pharmacy for you.",head("Move your prescriptions","Tell us where they are now. We do the rest.",art="pharmacist",task=True)+layout(form("transfer",who+field("dob","Date of birth","date")+field("oldphone","Your pharmacy’s phone number","tel",req=False)+field("old","Name of your current pharmacy",full=True)+field("meds","Which medicines?","area",req=False,full=True,hint="Leave this empty to move all of them."),"Ask us to move them")+note("On opioid agonist treatment or another controlled medicine?",f"Please call us at {C.PHONE} instead, so we can plan the timing with you." if ON else "Please tell us when you call, so we can plan the timing with you.")+f'<p><a class="more" href="@/resources/moving-your-prescriptions.html">What happens when you change pharmacies {ic("arrow",20)}</a></p>',visit),cta=False)
-page("book.html","Book a visit | Total Care Pharmacy","Ask for a pharmacist visit at Total Care Pharmacy: vaccines, minor ailments, medication reviews and travel health.",head("Book a visit","Pick what you need and a time that suits you. We will call to confirm." if ON else "Vaccines, reviews, travel health or a quiet talk with a pharmacist.",art="booking",task=True)+layout(form("visit",who+select("topic","What is the visit for?",[(s["slug"],s["name"]) for s in S]+[("other","Something else")],True)+field("day","Preferred day","date",req=False)+select("time","Time of day",[("any","Any time"),("morning","Morning"),("afternoon","Afternoon")])+field("access","Anything that would make the visit easier?","area",req=False,full=True,hint="For example: a private space, a support person, or help with stairs. Please leave out medical details."),"Ask for this visit")+note("No appointment?","You can also walk in. A booked visit means less waiting."),visit),cta=False)
+page("transfer.html","Move your prescriptions | Total Care Pharmacy","Transfer your prescriptions to Total Care Pharmacy on East Hastings. We contact your old pharmacy for you.",head("Move your prescriptions","Tell us where they are now. We do the rest.",art="aisle",task=True)+layout(form("transfer",who+field("dob","Date of birth","date")+field("oldphone","Your pharmacy’s phone number","tel",req=False)+field("old","Name of your current pharmacy",full=True)+field("meds","Which medicines?","area",req=False,full=True,hint="Leave this empty to move all of them."),"Ask us to move them")+note("On opioid agonist treatment or another controlled medicine?",f"Please call us at {C.PHONE} instead, so we can plan the timing with you." if ON else "Please tell us when you call, so we can plan the timing with you.")+f'<p><a class="more" href="@/resources/moving-your-prescriptions.html">What happens when you change pharmacies {ic("arrow",20)}</a></p>',visit),cta=False)
+page("book.html","Book a visit | Total Care Pharmacy","Ask for a pharmacist visit at Total Care Pharmacy: vaccines, minor ailments, medication reviews and travel health.",head("Book a visit","Pick what you need and a time that suits you. We will call to confirm." if ON else "Vaccines, reviews, travel health or a quiet talk with a pharmacist.",art="planner",task=True)+layout(form("visit",who+select("topic","What is the visit for?",[(s["slug"],s["name"]) for s in S]+[("other","Something else")],True)+field("day","Preferred day","date",req=False)+select("time","Time of day",[("any","Any time"),("morning","Morning"),("afternoon","Afternoon")])+field("access","Anything that would make the visit easier?","area",req=False,full=True,hint="For example: a private space, a support person, or help with stairs. Please leave out medical details."),"Ask for this visit")+note("No appointment?","You can also walk in. A booked visit means less waiting."),visit),cta=False)
 page("contact.html","Contact Total Care Pharmacy | East Hastings, Vancouver","Phone, location and contact form for Total Care Pharmacy on East Hastings Street in Vancouver.",head("Contact us","Call, come in, or send a message." if ON else "Call us or come in.",art="vancouver",task=True)+layout(
  f'<div class="split"><div><h3>Phone</h3><p>{C.HOURS}</p>{call()}</div><div><h3>Location</h3><p>{C.STREET}<br>{C.CITY}<br>{C.POSTAL}</p><p><a class="more" href="{C.MAP_URL}">Get directions {ic("arrow",20)}</a></p></div></div>'+('<section><h2>Send a message</h2>'+form("contact",who+select("topic","What is it about?",[("general","General question"),("services","A service"),("feedback","Feedback"),("work","Working with us")],True)+field("message","Your message","area",full=True,hint="Please do not include health details. We can talk about those by phone."),"Send message")+'</section>' if ON else "")+
  faq([("Do I need an appointment?","Not for prescriptions or quick questions. For vaccines, reviews and travel health, booking saves you a wait."),("Who do I call after hours?","For health advice, dial 8-1-1 for a HealthLink BC nurse. In an emergency, call 9-1-1.")]),
@@ -168,7 +173,7 @@ page("privacy.html","Privacy | Total Care Pharmacy","How Total Care Pharmacy han
  block("list","You can ask us to",["show you the information we have about you","correct something that is wrong","explain who has seen your information"])+P(f"To ask a question or raise a concern, call {C.PHONE} and ask for the pharmacy manager. You can also contact the Office of the Information and Privacy Commissioner for BC."),side()),cta=False)
 page("terms.html","Terms of use | Total Care Pharmacy","Terms for using the Total Care Pharmacy website.",head("Terms of use","A few things to know about this website.")+layout(
  P("The information on this site is general. It is not medical advice, and reading it does not replace speaking with a pharmacist, doctor or nurse.","Health programs, coverage and vaccine rules change. We try to keep pages current, but please confirm with us before you rely on them.","Do not use this website in an emergency. Call 9-1-1.",*(["A request sent through this site is not complete until we contact you to confirm it."] if ON else []),"Photos on this site are for illustration. They do not show our staff, our customers or our store.","The words, design and logo on this site belong to Total Care Pharmacy unless we say otherwise. Links to other sites are there to help you, and we do not control what is on them."),side()),cta=False)
-page("404.html","Page not found | Total Care Pharmacy","This page could not be found.",head("We cannot find that page","It may have moved. Try the menu above, or give us a call.",art="travel-health"))
+page("404.html","Page not found | Total Care Pharmacy","This page could not be found.",head("We cannot find that page","It may have moved. Try the menu above, or give us a call.",art="trail"))
 if C.BASE_URL:
     (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{C.BASE_URL}/{p.replace('index.html','')}</loc></url>" for p in PAGES if p!="404.html")+"</urlset>",encoding="utf8")
 print(len(PAGES),"pages built")
