@@ -2,7 +2,7 @@
 import json, os, pathlib, re, shutil
 from html import escape as e
 import config as C
-from art import SPRITE, HERO, STRIP, ic, use
+from art import SPRITE, STRIP, ic, use
 from services import S, CATS
 from pages import ARTS, HOMEFAQ
 SRC=pathlib.Path(__file__).parent; OUT=pathlib.Path(os.environ.get("TEST_OUT",SRC.parent/"public")); A=OUT/"assets"; A.mkdir(parents=True,exist_ok=True)
@@ -10,6 +10,8 @@ C.FORM_ENDPOINT=os.environ.get("TEST_FORM",C.FORM_ENDPOINT); ON=bool(C.FORM_ENDP
 (OUT/"services").mkdir(exist_ok=True); (OUT/"resources").mkdir(exist_ok=True)
 for f in("site.css","site.js","logo-label.svg"): shutil.copy(SRC/f,A/f)
 (A/"photos").mkdir(exist_ok=True)
+(A/"video").mkdir(exist_ok=True)
+for f in (SRC/"video").iterdir(): shutil.copy(f,A/"video"/f.name)
 for f in (SRC/"photos").glob("*.jpg"):
     shutil.copy(f,A/"photos"/f.name); small=A/"photos"/f"{f.stem}-640.jpg"
     try:  # small copy for cards and phones
@@ -87,7 +89,7 @@ MAIN=("prescription-delivery","blister-packs","prescription-renewals","minor-ail
 assert all(k in BY for k in MAIN)
 tiles=[("transfer.html","swap","Move your prescriptions","We contact your old pharmacy."),("book.html","chat","Book a visit","Time with a pharmacist."),("services/travel-health.html","plane","Travel health","Vaccines and advice before you go."),("services/index.html","plus","See all services","From blister packs to vaccines.")]
 page("index.html","Total Care Pharmacy | Your neighbourhood pharmacy in Vancouver","A welcoming pharmacy on East Hastings in Vancouver. Prescriptions, vaccines, delivery and daily care.",
-f'''<section class="hero"><div class="sun" aria-hidden="true"></div>{use("eagle","eagle-h")}{HERO}{use("cedars","trees")}{use("cedars","trees l")}<div class="wrap"><h1>Pharmacy care that starts with respect</h1><p>Total Care is a pharmacy on East Hastings for families, seniors and neighbours. Come as you are.</p><div class="acts"><a class="btn" href="@/refill.html">{ic("pill",20)}Refill a prescription</a>{call("btn alt")}</div><a class="more" href="@/transfer.html">New here? Move your prescriptions {ic("arrow",20)}</a></div></section>
+f'''<section class="hero"><div class="wrap">{use("eagle","eagle-h")}<h1>Pharmacy care that starts with respect</h1><p>Total Care is a pharmacy on East Hastings for families, seniors and neighbours. Come as you are.</p><div class="acts"><a class="btn" href="@/refill.html">{ic("pill",20)}Refill a prescription</a>{call("btn alt")}</div><a class="more" href="@/transfer.html">New here? Move your prescriptions {ic("arrow",20)}</a></div><div class="film"><picture><source media="(max-width:1280px)" srcset="@/assets/video/hero-small.jpg"><img src="@/assets/video/hero.jpg" width="1280" height="720" alt="A pharmacist talking with a customer at the counter"></picture><video muted loop playsinline preload="none" aria-hidden="true" data-src="@/assets/video/hero.mp4" data-small="@/assets/video/hero-small.mp4"></video><button class="play" type="button" hidden>Pause video</button></div></section>
 <div class="wrap"><div class="quick">{"".join(f'<a href="@/{h}">{ic(i,30)}<b>{a}</b><span>{b}</span></a>' for h,i,a,b in tiles)}</div></div>
 <section class="wrap sec duo intro">{pic("advice")}<div><h2>Someone who takes the time</h2><p>Medicine is easier when it is explained. Ask us what a pill is for, whether two things mix, or what to do if you miss a dose.</p><ul class="ticks"><li>Plain answers, without the jargon</li><li>A private place to talk when you need one</li><li>Family and friends are welcome to join you</li></ul><a class="more" href="@/about.html">Get to know us {ic("arrow",20)}</a></div></section>
 <section class="tint"><div class="wrap sec"><div class="top"><h2>What we can help with</h2><a class="more" href="@/services/index.html">See all {len(S)} services {ic("arrow",20)}</a></div>{svc([BY[k] for k in MAIN],"six")}</div></section>
@@ -172,7 +174,7 @@ page("privacy.html","Privacy | Total Care Pharmacy","How Total Care Pharmacy han
  block("list","On this website",["We do not use advertising or tracking cookies.",*(["If you send a form, we use what you wrote only to respond to you."] if ON else []),"Fonts are loaded from Google, which receives your IP address when a page opens.","Links to maps and other sites follow the privacy rules of those sites."])+
  block("list","You can ask us to",["show you the information we have about you","correct something that is wrong","explain who has seen your information"])+P(f"To ask a question or raise a concern, call {C.PHONE} and ask for the pharmacy manager. You can also contact the Office of the Information and Privacy Commissioner for BC."),side()),cta=False)
 page("terms.html","Terms of use | Total Care Pharmacy","Terms for using the Total Care Pharmacy website.",head("Terms of use","A few things to know about this website.")+layout(
- P("The information on this site is general. It is not medical advice, and reading it does not replace speaking with a pharmacist, doctor or nurse.","Health programs, coverage and vaccine rules change. We try to keep pages current, but please confirm with us before you rely on them.","Do not use this website in an emergency. Call 9-1-1.",*(["A request sent through this site is not complete until we contact you to confirm it."] if ON else []),"Photos on this site are for illustration. They do not show our staff, our customers or our store.","The words, design and logo on this site belong to Total Care Pharmacy unless we say otherwise. Links to other sites are there to help you, and we do not control what is on them."),side()),cta=False)
+ P("The information on this site is general. It is not medical advice, and reading it does not replace speaking with a pharmacist, doctor or nurse.","Health programs, coverage and vaccine rules change. We try to keep pages current, but please confirm with us before you rely on them.","Do not use this website in an emergency. Call 9-1-1.",*(["A request sent through this site is not complete until we contact you to confirm it."] if ON else []),"Photos and video on this site are for illustration. They do not show our staff, our customers or our store.","The words, design and logo on this site belong to Total Care Pharmacy unless we say otherwise. Links to other sites are there to help you, and we do not control what is on them."),side()),cta=False)
 page("404.html","Page not found | Total Care Pharmacy","This page could not be found.",head("We cannot find that page","It may have moved. Try the menu above, or give us a call.",art="trail"))
 if C.BASE_URL:
     (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{C.BASE_URL}/{p.replace('index.html','')}</loc></url>" for p in PAGES if p!="404.html")+"</urlset>",encoding="utf8")

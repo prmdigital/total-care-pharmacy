@@ -5,6 +5,7 @@ Plain HTML, CSS and JavaScript. Upload the `public` folder to any web host.
 - Change phone, address, hours, form address and web address: `src/config.py`
 - Change service pages: `src/services.py`. Articles and home questions: `src/pages.py`. Other pages: `src/build.py`
 - Photos: `src/photos` (from Unsplash, free licence). To swap one, save your own picture under the same file name, 1200 x 900. Small copies are made by the build (needs Pillow).
+- Home page film: `src/video` (`hero` for computers, `hero-small` for phones, each with a still .jpg)
 - Rebuild after any change: `python src/build.py`
 - Check the site: `python tests/check.py` (needs Playwright and Chrome). Compare wording with CityMed: `python tests/originality.py`
 

@@ -47,6 +47,11 @@ async def flows(br):
     await g.click(".helpb:visible"); ok("help overlay opens",await g.is_visible("dialog.help"))
     if SHOT: await g.screenshot(path=f"{SHOT}/help.png")
     await g.keyboard.press("Escape"); ok("Escape closes help",not await g.is_visible("dialog.help"))
+    await g.wait_for_selector(".film.on"); V="document.querySelector('.film video')"; ok("hero film plays silently on a loop",await g.evaluate(f"!{V}.paused&&{V}.loop&&{V}.muted"))
+    near=await g.evaluate("async()=>{const v=document.querySelector('.film video');v.src=URL.createObjectURL(await (await fetch(v.src)).blob());await v.play();v.currentTime=v.duration-.5;await new Promise(r=>v.addEventListener('seeked',r,{once:true}));return v.duration-v.currentTime<1}")
+    await g.wait_for_timeout(1300); ok("film restarts by itself",near and await g.evaluate(f"!{V}.paused&&{V}.currentTime<3"))
+    await g.click(".play"); ok("film can be paused",await g.evaluate(f"{V}.paused") and await g.inner_text(".play")=="Play video")
+    c=await br.new_context(reduced_motion="reduce"); q=await c.new_page(); await q.goto(B,wait_until="load"); ok("no film for people who turn off motion",await q.evaluate(f"!{V}.src&&!!document.querySelector('.film img').naturalWidth")); await c.close()
     ok("home shows six services",await g.locator(".svc a:visible").count()==6)
     for p in("refill","transfer","book","contact"):
         await g.goto(B+p+".html",wait_until="domcontentloaded"); ok(p+": no dead form, call button instead",await g.locator("form").count()==0 and await g.locator(".main a.btn[href^='tel:+1604']").count()==1)
