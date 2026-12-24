@@ -1,15 +1,24 @@
 """Checks every page: overflow, console errors, broken links, headings, labels, menus, overlay, forms. Run: python tests/check.py [pages|flows|all] [screenshot folder]"""
-import asyncio, sys, pathlib, threading, functools, http.server
+import asyncio, os, subprocess, tempfile, sys, pathlib, threading, functools, http.server
 from urllib.parse import urljoin, urlparse
 from playwright.async_api import async_playwright
 PUB=pathlib.Path(__file__).parents[1]/"public"; MODE=sys.argv[1] if len(sys.argv)>1 else "all"; SHOT=sys.argv[2] if len(sys.argv)>2 else None
 SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html","about.html","services/medical-supplies.html","contact.html","careers.html")
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
-class Srv(http.server.ThreadingHTTPServer): request_queue_size=128
-srv=Srv(("127.0.0.1",0),functools.partial(H,directory=str(PUB))); threading.Thread(target=srv.serve_forever,daemon=True).start()
+    def send_error(s,code,*a,**k):  # like the live host: 404.html at any depth
+        f=pathlib.Path(s.directory)/"404.html"
+        if code!=404 or not f.is_file(): return super().send_error(code,*a,**k)
+        d=f.read_bytes(); s.send_response(404); s.send_header("Content-Type","text/html"); s.send_header("Content-Length",str(len(d))); s.end_headers(); s.wfile.write(d)
+class Srv(http.server.ThreadingHTTPServer):
+    request_queue_size=128
+    def handle_error(s,*a):  # the browser dropping a download early is normal
+        if not isinstance(sys.exc_info()[1],ConnectionError): super().handle_error(*a)
+def serve(d):
+    s=Srv(("127.0.0.1",0),functools.partial(H,directory=str(d))); threading.Thread(target=s.serve_forever,daemon=True).start(); return s
+srv=serve(PUB)
 B=f"http://127.0.0.1:{srv.server_port}/"; pages=[p.relative_to(PUB).as_posix() for p in PUB.rglob("*.html")]; bad=[]; links=set()
-JS='''()=>{const w=document.documentElement.clientWidth;return{over:document.documentElement.scrollWidth-w,h1:document.querySelectorAll('h1').length,links:[...document.querySelectorAll('a[href]')].map(a=>a.href),nolab:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(i=>!i.labels.length).length,dup:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((v,i,a)=>a.indexOf(v)!=i),phone:[...document.querySelectorAll('.util .end')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right<=w}).length,small:[...document.querySelectorAll('main .btn,main button')].filter(b=>b.offsetHeight&&b.offsetHeight<44).length,ghost:[...document.querySelectorAll('.btn')].filter(b=>{if(b.closest('.band'))return false;const s=getComputedStyle(b);return s.color=='rgb(255, 255, 255)'&&s.backgroundColor=='rgba(0, 0, 0, 0)'}).length,wide:[...document.querySelectorAll('main *')].filter(e=>!e.closest('svg,.hp')&&!e.matches('svg')&&e.getBoundingClientRect().right>w+1).slice(0,3).map(e=>e.tagName+'.'+e.className)}}'''
+JS='''()=>{const w=document.documentElement.clientWidth;return{over:document.documentElement.scrollWidth-w,h1:document.querySelectorAll('h1').length,links:[...document.querySelectorAll('a[href]')].map(a=>a.href),nolab:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(i=>!i.labels.length).length,dup:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((v,i,a)=>a.indexOf(v)!=i),phone:[...document.querySelectorAll('.util .end')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right<=w}).length,small:[...document.querySelectorAll('a,button,summary,select,input:not([type=checkbox],[type=hidden])')].filter(b=>{if(b.closest('p,small,.hp,.skip,label')&&!b.matches('.more,.btn'))return false;const r=b.getBoundingClientRect();return r.width>1&&r.height>0&&r.height<43.5}).map(b=>b.textContent.trim().slice(0,30)),ghost:[...document.querySelectorAll('.btn')].filter(b=>{if(b.closest('.band'))return false;const s=getComputedStyle(b);return s.color=='rgb(255, 255, 255)'&&s.backgroundColor=='rgba(0, 0, 0, 0)'}).length,wide:[...document.querySelectorAll('main *')].filter(e=>!e.closest('svg,.hp')&&!e.matches('svg')&&e.getBoundingClientRect().right>w+1).slice(0,3).map(e=>e.tagName+'.'+e.className)}}'''
 FC={}
 async def fonts(route):
     u=route.request.url
@@ -35,14 +44,24 @@ async def flows(br):
     await g.goto(B,wait_until="domcontentloaded"); await g.click(".drop>button"); ok("services menu opens",await g.is_visible(".mega"))
     if SHOT: await g.screenshot(path=f"{SHOT}/menu.png")
     await g.keyboard.press("Escape"); ok("Escape closes menu",not await g.is_visible(".mega"))
-    await g.click(".helpb"); ok("help overlay opens",await g.is_visible("dialog.help"))
+    await g.click(".helpb:visible"); ok("help overlay opens",await g.is_visible("dialog.help"))
     if SHOT: await g.screenshot(path=f"{SHOT}/help.png")
     await g.keyboard.press("Escape"); ok("Escape closes help",not await g.is_visible("dialog.help"))
-    await g.click('.tabs [data-c=vaccines]'); ok("filter shows 4 vaccines",await g.locator(".svc a:visible").count()==4)
-    await g.goto(B+"book.html?for=travel-health"); ok("topic is preselected",await g.input_value("#topic")=="travel-health")
-    await g.fill("#name","Test"); await g.fill("#phone","604"); await g.check("[name=consent]"); await g.click("[type=submit]"); ok("form is honest that nothing was sent","nothing was sent" in await g.inner_text(".result"))
-    await g.goto(B+"refill.html"); await g.click("[type=submit]"); ok("empty form is blocked",await g.evaluate("!document.querySelector('form').checkValidity()&&!document.querySelector('.result').textContent"))
+    ok("home shows six services",await g.locator(".svc a:visible").count()==6)
+    for p in("refill","transfer","book","contact"):
+        await g.goto(B+p+".html",wait_until="domcontentloaded"); ok(p+": no dead form, call button instead",await g.locator("form").count()==0 and await g.locator(".main a.btn[href^='tel:+1604']").count()==1)
+    await g.goto(B+"services/deep/nope.html",wait_until="load"); await g.wait_for_url("**/404.html"); ok("wrong deep address gets a styled page",await g.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(241, 240, 232)")
+    # The online forms, in a throwaway copy with a pretend form service.
+    tmp=tempfile.TemporaryDirectory(); subprocess.run([sys.executable,str(PUB.parent/"src/build.py")],env={**os.environ,"TEST_OUT":tmp.name,"TEST_FORM":"/send"},check=True,capture_output=True)
+    sv=serve(tmp.name); F=f"http://127.0.0.1:{sv.server_port}/"; code=[500]; sent=[]
+    async def take(r): sent.append(r.request.post_data or ""); await r.fulfill(status=code[0],body="{}")
+    await g.route("**/send",take)
+    await g.goto(F+"book.html?for=travel-health"); ok("topic is preselected",await g.input_value("#topic")=="travel-health")
+    await g.fill("#name","Test"); await g.fill("#phone","604"); await g.check("[name=consent]"); await g.click("[type=submit]"); await g.wait_for_selector(".result.err"); ok("failed form says so","did not go through" in await g.inner_text(".result"))
+    code[0]=200; await g.click("[type=submit]"); await g.wait_for_selector(".result:not(.err).msg"); ok("sent form confirms","We have your request" in await g.inner_text(".result") and len(sent)==2 and "travel-health" in sent[1])
+    await g.goto(F+"refill.html"); await g.click("[type=submit]"); ok("empty form is blocked",await g.evaluate("!document.querySelector('form').checkValidity()&&!document.querySelector('.result').textContent") and len(sent)==2)
     await g.set_viewport_size({"width":390,"height":844}); await g.goto(B,wait_until="domcontentloaded"); await g.click(".burger"); await g.click(".drop>button"); ok("phone menu opens",await g.is_visible(".mega li a"))
+    await g.goto(B,wait_until="domcontentloaded"); ok("phone bar has call, refill, help",await g.locator(".bar>*:visible").count()==3); await g.click(".bar .helpb"); ok("phone help opens",await g.is_visible("dialog.help"))
     if SHOT: await g.screenshot(path=f"{SHOT}/menu-phone.png")
     for x in out: print("PASS" if x[1] else "FAIL",x[0])
 async def main():
