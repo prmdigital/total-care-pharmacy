@@ -51,7 +51,6 @@ def page(path,title,desc,body,cta=True,schema=None):
 <div class="util"><div class="wrap"><a href="{C.MAP_URL}">{ic("pin",17)}{C.STREET}<span class="hide">, Vancouver</span></a><span class="hide">{ic("clock",17)}{C.HOURS}</span><a class="end" href="{TEL}">{ic("phone",17)}{C.PHONE}</a></div></div>
 <header class="head"><div class="wrap"><a class="logo" href="{L("index.html")}"><img src="{L("assets/logo-label.svg")}" width="256" height="52" alt="Total Care Pharmacy home"></a><button class="burger" type="button" aria-expanded="false" aria-controls="nav">{ic("menu",22)}Menu</button><nav class="nav" id="nav" aria-label="Main">{nav}<a class="btn" href="{L("refill.html")}">Refill</a></nav><button class="helpb hb" type="button" aria-haspopup="dialog">{ic("help",22)}Help</button></div></header>
 <main id="main">{body.replace("@/",r)}{end}</main>
-<div class="fscene">{STRIP.replace("VAR","#1c4026")}</div>
 <footer><div class="wrap"><div>{use("eagle","eagle-f")}<p class="land">Your neighbourhood pharmacy on East Hastings.</p></div>
 <div><h2>Pharmacy</h2><ul>{"".join(f'<li><a href="{L(h)}">{n}</a></li>' for h,n in [("refill.html","Refill a prescription"),("transfer.html","Move your prescriptions"),("book.html","Book a visit"),("prescriptions.html","How it works")])}</ul></div>
 <div><h2>About us</h2><ul>{"".join(f'<li><a href="{L(h)}">{n}</a></li>' for h,n in [("services/index.html","All services"),("about.html","Who we are"),("careers.html","Work with us"),("resources/index.html","Resources"),("contact.html","Contact")])}</ul></div>
