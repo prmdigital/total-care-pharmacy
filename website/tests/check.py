@@ -3,7 +3,7 @@ import asyncio, os, subprocess, tempfile, sys, pathlib, threading, functools, ht
 from urllib.parse import urljoin, urlparse
 from playwright.async_api import async_playwright
 PUB=pathlib.Path(__file__).parents[1]/"public"; MODE=sys.argv[1] if len(sys.argv)>1 else "all"; SHOT=sys.argv[2] if len(sys.argv)>2 else None
-SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html","about.html","services/medical-supplies.html","contact.html","careers.html")
+SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html","vaccinations.html","services/over-the-counter-products.html","resources/safe-medication-storage.html","transfer.html","about.html","services/medical-supplies.html","contact.html","careers.html")
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
     def send_error(s,code,*a,**k):  # like the live host: 404.html at any depth
@@ -41,7 +41,7 @@ async def one(ctx,sem,p):
 async def flows(br):
     g=await br.new_page(viewport={"width":1366,"height":900}); g.set_default_timeout(15000); out=[]
     ok=lambda n,v:(out.append((n,bool(v))),v or bad.append(("flow",n)))
-    await g.goto(B,wait_until="domcontentloaded"); await g.click(".drop>button"); ok("services menu opens",await g.is_visible(".mega"))
+    await g.goto(B,wait_until="domcontentloaded"); ok("menu has all eleven pages",await g.locator(".row>*").count()==11); await g.click(".drop>button"); ok("services menu opens",await g.is_visible(".mega"))
     if SHOT: await g.screenshot(path=f"{SHOT}/menu.png")
     await g.keyboard.press("Escape"); ok("Escape closes menu",not await g.is_visible(".mega"))
     await g.click(".helpb:visible"); ok("help overlay opens",await g.is_visible("dialog.help"))
@@ -55,7 +55,7 @@ async def flows(br):
     ok("home shows six services",await g.locator(".svc a:visible").count()==6)
     for p in("refill","transfer","book","contact"):
         await g.goto(B+p+".html",wait_until="domcontentloaded"); ok(p+": no dead form, call button instead",await g.locator("form").count()==0 and await g.locator(".main a.btn[href^='tel:+1604']").count()==1)
-    await g.goto(B+"services/deep/nope.html",wait_until="load"); await g.wait_for_url("**/404.html"); ok("wrong deep address gets a styled page",await g.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(241, 240, 232)")
+    await g.goto(B+"services/deep/nope.html",wait_until="load"); await g.wait_for_url("**/404.html"); ok("wrong deep address gets a styled page",await g.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(251, 247, 238)")
     # The online forms, in a throwaway copy with a pretend form service.
     tmp=tempfile.TemporaryDirectory(); subprocess.run([sys.executable,str(PUB.parent/"src/build.py")],env={**os.environ,"TEST_OUT":tmp.name,"TEST_FORM":"/send"},check=True,capture_output=True)
     sv=serve(tmp.name); F=f"http://127.0.0.1:{sv.server_port}/"; code=[500]; sent=[]

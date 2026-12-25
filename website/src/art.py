@@ -1,13 +1,6 @@
-"""Scenery and icons, drawn from the Total Care logo artwork."""
-import re, pathlib
-D=pathlib.Path(__file__).parent
-P=re.findall(r"<path[^>]*?/>",(D/"logo-mark.svg").read_text(encoding="utf8"))[1:]
-V={"#ffffff":"--w","#07213a":"--n","#407c85":"--t","#38592a":"--g","#1c4026":"--f","#d56f2a":"--o","#c0d3d8":"--c"}
-def _cv(p): return re.sub(r'fill="(#\w+)"',lambda m:f'style="fill:var({V[m[1]]})"',p)
-def _sym(i,vb,ix): return f'<symbol id="{i}" viewBox="{vb}">'+"".join(_cv(P[k]) for k in ix)+"</symbol>"
-SPRITE='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+_sym("eagle","0 0 1226 386",[k for k in range(50,85) if k not in(55,56)])+_sym("cedars","950 344 238 258",[32])+"</defs></svg>"
-def use(i,cls): return f'<svg class="{cls}" aria-hidden="true"><use href="#{i}"/></svg>'
-IC=dict(pill='<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/>',
+"""Line icons."""
+IC=dict(basket='<path d="m5 11 4-7M19 11l-4-7M2 11h20l-2 9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM9 15v3M15 15v3"/>',
+pill='<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7"/>',
 truck='<path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.6a1 1 0 0 0-.2-.6l-3.5-4.4a1 1 0 0 0-.8-.4H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
 swap='<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',repeat='<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>',
 phone='<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6 19.800 19.800 0 0 1-3.100-8.600A2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2Z"/>',
