@@ -50,8 +50,17 @@ async def flows(br):
     await g.wait_for_selector(".film.on"); V="document.querySelector('.film video')"; ok("hero film plays silently on a loop",await g.evaluate(f"!{V}.paused&&{V}.loop&&{V}.muted"))
     near=await g.evaluate("async()=>{const v=document.querySelector('.film video');v.src=URL.createObjectURL(await (await fetch(v.src)).blob());await v.play();v.currentTime=v.duration-.5;await new Promise(r=>v.addEventListener('seeked',r,{once:true}));return v.duration-v.currentTime<1}")
     await g.wait_for_timeout(1300); ok("film restarts by itself",near and await g.evaluate(f"!{V}.paused&&{V}.currentTime<3"))
-    await g.click(".play"); ok("film can be paused",await g.evaluate(f"{V}.paused") and await g.inner_text(".play")=="Play video")
-    c=await br.new_context(reduced_motion="reduce"); q=await c.new_page(); await q.goto(B,wait_until="load"); ok("no film for people who turn off motion",await q.evaluate(f"!{V}.src&&!!document.querySelector('.film img').naturalWidth")); await c.close()
+    ok("no button on the film",await g.locator(".film button").count()==0)
+    await g.locator(".svc.six").scroll_into_view_if_needed(); await g.wait_for_selector(".svc.six .live.go .mv img"); await g.wait_for_timeout(1500)
+    M="getComputedStyle(document.querySelector('.svc.six .mv')).transform"; m1=await g.evaluate(M); await g.wait_for_timeout(1700); ok("drawings move",m1!=await g.evaluate(M))
+    await g.evaluate("scrollTo(0,0)"); R="(()=>{const c=document.querySelector('.hero .flow'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=0;for(let i=3;i<d.length;i+=4)h=(h*31+d[i])|0;return h})()"
+    await g.wait_for_timeout(300); w1=await g.evaluate(R); await g.wait_for_timeout(500); ok("river lines flow",w1!=await g.evaluate(R))
+    for sec,name in ((".people","community section waves flow"),(".cta","call section lines flow")):
+        await g.locator(sec).scroll_into_view_if_needed(); Q=R.replace(".hero",sec); await g.wait_for_timeout(300); w1=await g.evaluate(Q); await g.wait_for_timeout(500); ok(name,w1!=await g.evaluate(Q))
+    await g.evaluate("scrollTo(0,0)")
+    await g.click(".motion"); await g.evaluate("scrollTo(0,0)"); await g.wait_for_timeout(300); w1=await g.evaluate(R); await g.wait_for_timeout(500); ok("footer button stills the river",w1==await g.evaluate(R)); await g.locator(".svc.six").scroll_into_view_if_needed(); await g.wait_for_timeout(300); m1=await g.evaluate(M); await g.wait_for_timeout(1700); ok("footer button pauses film and drawings",await g.evaluate(f"{V}.paused") and m1==await g.evaluate(M))
+    await g.reload(wait_until="load"); ok("the choice is remembered",await g.inner_text(".motion")=="Play animations" and await g.evaluate(f"{V}.paused")); await g.click(".motion")
+    c=await br.new_context(reduced_motion="reduce"); q=await c.new_page(); await q.goto(B,wait_until="load"); ok("no film for people who turn off motion",await q.evaluate(f"!{V}.src&&!!document.querySelector('.film img').naturalWidth")); ok("no moving river either",await q.evaluate("!document.querySelector('.flow')")); ok("no moving drawings either",await q.evaluate("!document.querySelector('.mv')&&document.querySelector('.motion').hidden")); await c.close()
     ok("home shows six services",await g.locator(".svc a:visible").count()==6)
     for p in("refill","transfer","book","contact"):
         await g.goto(B+p+".html",wait_until="domcontentloaded"); ok(p+": no dead form, call button instead",await g.locator("form").count()==0 and await g.locator(".main a.btn[href^='tel:+1604']").count()==1)
