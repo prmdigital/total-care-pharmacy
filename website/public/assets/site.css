@@ -57,3 +57,10 @@ footer{background:var(--f);color:#fff}.cta+footer,main:has(>.cta:last-child)+foo
 @media(max-width:379px){.logo img{width:186px;height:38px}}
 @media(max-width:359px){.logo img{width:148px;height:30px}.util .wrap{gap:10px}.util,.util a,.util span{font-size:14px}}
 @media print{.head,.util,.bar,footer,.side{display:none}}
+.steps.pics li{display:grid;grid-template-columns:44px 1fr;align-content:start}.steps.pics li:before{grid-area:1/1}.steps.pics .ill{grid-area:1/2;justify-self:end;height:168px;width:auto}.steps.pics h3,.steps.pics p{grid-column:1/-1}.steps.pics h3{margin:14px 0 6px}
+.faqtop{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}.faqtop .ill{height:176px;width:auto}
+.hill{height:clamp(230px,30vw,340px);width:auto;justify-self:center}
+@media(max-width:497px){.steps.pics li{grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto auto 1fr;column-gap:16px}.steps.pics .ill{grid-area:1/2/4/3;width:104px;height:136px;object-fit:contain;object-position:right}.steps.pics h3,.steps.pics p{grid-column:1}.steps.pics h3{margin:8px 0 4px}.faqtop .ill{height:136px}}
+@media(max-width:359px){.steps.pics li{grid-template-columns:minmax(0,1fr) 76px;column-gap:6px}.steps.pics .ill{width:76px}}
+@media(max-width:600px){.svc img[src*=card-delivery]{object-position:30%}.svc img[src*=card-blister]{object-position:55%}.svc img[src*=card-renewal]{object-position:17%}.svc img[src*=card-ailment]{object-position:12%}.svc img[src*=card-vaccine]{object-position:24%}.svc img[src*=card-oat]{object-position:21%}}
+@media(max-width:680px){.util .wrap{gap:16px;justify-content:space-between}.util .wrap .hide{display:none}.util .end{margin:0}}

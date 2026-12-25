@@ -9,6 +9,8 @@ SRC=pathlib.Path(__file__).parent; OUT=pathlib.Path(os.environ.get("TEST_OUT",SR
 C.FORM_ENDPOINT=os.environ.get("TEST_FORM",C.FORM_ENDPOINT); ON=bool(C.FORM_ENDPOINT)  # ON: online forms. Off: call-us panels.
 (OUT/"services").mkdir(exist_ok=True); (OUT/"resources").mkdir(exist_ok=True)
 for f in("site.css","site.js","logo-label.svg"): shutil.copy(SRC/f,A/f)
+(A/"illustrations").mkdir(exist_ok=True)
+for f in (SRC/"illustrations").glob("*.svg"): shutil.copy(f,A/"illustrations"/f.name)
 (A/"photos").mkdir(exist_ok=True)
 (A/"video").mkdir(exist_ok=True)
 for f in (SRC/"video").iterdir(): shutil.copy(f,A/"video"/f.name)
@@ -28,6 +30,9 @@ PHOTOS=dict(advice="A pharmacist showing a pill bottle to a customer",shelves="A
 LEAD={"prescription-delivery":"delivery","blister-packs":"organizer","prescription-renewals":"shelves","medication-reviews":"consult","compounding":"mortar","minor-ailments":"choosing","blood-pressure-checks":"monitor","quit-smoking":"ashtray","home-monitoring":"glucose","medical-supplies":"wheelchair","medication-return":"returns","flu-and-routine-vaccines":"flushot","publicly-funded-vaccines":"vaccine","private-vaccines":"vial","travel-health":"suitcase","opioid-agonist-treatment":"hands"}
 def pic(n,cls="",lazy=True,sizes="(max-width:900px) 92vw, 600px",alt=True):
     return f'<img class="{cls} photo" src="@/assets/photos/{n}.jpg" srcset="@/assets/photos/{n}-640.jpg 640w, @/assets/photos/{n}.jpg 1200w" sizes="{sizes}" width="1200" height="900" alt="{PHOTOS[n] if alt else ""}"{" loading=lazy" if lazy else ""}>'
+def ill(n,cls="ill",lazy=True):  # decorative, the text beside it says the same
+    w,h=re.search(r'viewBox="0 0 (\d+) (\d+)"',(SRC/"illustrations"/f"{n}.svg").read_text()).groups()
+    return f'<img class="{cls}" src="@/assets/illustrations/{n}.svg" width="{w}" height="{h}" alt=""{" loading=lazy" if lazy else ""}>'
 CARD=dict(sizes="(max-width:600px) 220px, 400px",alt=False)  # the card title already names it
 def call(cls="btn",t=None): return f'<a class="{cls}" href="{TEL}">{ic("phone",20)}{t or "Call "+C.PHONE}</a>'
 def page(path,title,desc,body,cta=True,schema=None):
@@ -62,12 +67,13 @@ def page(path,title,desc,body,cta=True,schema=None):
 <script src="{L("assets/site.js")}" type="module"></script></body></html>'''
     html=html.replace(' type="module"',' defer')
     (OUT/path).write_text(html,encoding="utf8"); PAGES.append(path)
-def head(h1,lead,crumbs=(),art="reading",task=False):
+def head(h1,lead,crumbs=(),art="reading",task=False,drawing=""):
     c="".join(f'<a href="@/{h}">{n}</a><span aria-hidden="true">/</span>' for h,n in [("index.html","Home"),*crumbs])
-    return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{pic(art,"hpic",False)}</div></div>'
-def faq(q,h="Questions people ask"): return f'<section class="faq"><h2>{h}</h2>'+"".join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</section>'
-def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/services/{s["slug"]}.html">{pic(LEAD[s["slug"]],**CARD)}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
-def steps(x): return '<ol class="steps">'+"".join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a,b in x)+'</ol>'
+    return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{ill(drawing,"hill",False) if drawing else pic(art,"hpic",False)}</div></div>'
+def faq(q,h="Questions people ask",art=""): return f'<section class="faq">'+(f'<div class="faqtop"><h2>{h}</h2>{ill(art)}</div>' if art else f'<h2>{h}</h2>')+"".join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</section>'
+DRAWN={"prescription-delivery":"delivery","blister-packs":"blister","prescription-renewals":"renewal","minor-ailments":"ailment","flu-and-routine-vaccines":"vaccine","opioid-agonist-treatment":"oat"}  # home page cards
+def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/services/{s["slug"]}.html">{ill("card-"+DRAWN[s["slug"]],"") if cls=="six" else pic(LEAD[s["slug"]],**CARD)}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
+def steps(x,pics=()): return f'<ol class="steps{" pics" if pics else ""}">'+"".join(f'<li>{ill(pics[i]) if pics else ""}<h3>{a}</h3><p>{b}</p></li>' for i,(a,b) in enumerate(x))+'</ol>'
 def grid(x): return '<div class="grid2">'+"".join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a,b in x)+'</div>'
 def ticks(x): return '<ul class="ticks">'+"".join(f'<li>{a}</li>' for a in x)+'</ul>'
 def table(x): return '<table><tbody>'+"".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a,b in x)+'</tbody></table>'
@@ -92,9 +98,9 @@ f'''<section class="hero"><div class="wrap">{use("eagle","eagle-h")}<h1>Your Eas
 <div class="wrap"><div class="quick">{"".join(f'<a href="@/{h}">{ic(i,30)}<b>{a}</b><span>{b}</span></a>' for h,i,a,b in tiles)}</div></div>
 <section class="wrap sec duo intro">{pic("advice")}<div><h2>Someone who takes the time</h2><p>Medicine is easier when it is explained. Ask us what a pill is for, whether two things mix, or what to do if you miss a dose.</p><ul class="ticks"><li>Plain answers, without the jargon</li><li>A private place to talk when you need one</li><li>Family and friends are welcome to join you</li></ul><a class="more" href="@/about.html">Get to know us {ic("arrow",20)}</a></div></section>
 <section class="tint"><div class="wrap sec"><div class="top"><h2>What we can help with</h2><a class="more" href="@/services/index.html">See all {len(S)} services {ic("arrow",20)}</a></div>{svc([BY[k] for k in MAIN],"six")}</div></section>
-<section class="wrap sec duo flip"><div><h2 style="margin-bottom:34px">Changing pharmacies is simple</h2>{steps([("Tell us who you are","Call, come in, or use the online form." if ON else "Call us, or come in and see us in person."),("We make the switch","We contact your old pharmacy for you."),("We check your list","A pharmacist checks all your medicines."),("Pick up or delivery","Choose the one that works best for you.")])}</div>{pic("pharmacist")}</section>
+<section class="wrap sec duo flip"><div><h2 style="margin-bottom:34px">Changing pharmacies is simple</h2>{steps([("Tell us who you are","Call, come in, or use the online form." if ON else "Call us, or come in and see us in person."),("We make the switch","We contact your old pharmacy for you."),("We check your list","A pharmacist checks all your medicines."),("Pick up or delivery","Choose the one that works best for you.")],("call","switch","check","bag"))}</div>{pic("pharmacist")}</section>
 <section class="wrap" style="padding-bottom:clamp(60px,8vw,104px)"><div class="top"><h2>Good to know</h2><a class="more" href="@/resources/index.html">All resources {ic("arrow",20)}</a></div>{arts(ARTS)}</section>
-<div class="wrap duo top-a" style="padding-bottom:clamp(60px,8vw,104px)">{faq([(a,b if ON else b.replace("Call us or use the transfer form.","Call us or come in.")) for a,b in HOMEFAQ])}<div class="card visit">{pic("vancouver")}<h3>Come and see us</h3><p>{C.STREET}<br>{C.CITY} {C.POSTAL}</p><a class="more" href="{C.MAP_URL}">Get directions {ic("arrow",20)}</a></div></div>''',
+<div class="wrap duo top-a" style="padding-bottom:clamp(60px,8vw,104px)">{faq([(a,b if ON else b.replace("Call us or use the transfer form.","Call us or come in.")) for a,b in HOMEFAQ],art="ask")}<div class="card visit">{pic("vancouver")}<h3>Come and see us</h3><p>{C.STREET}<br>{C.CITY} {C.POSTAL}</p><a class="more" href="{C.MAP_URL}">Get directions {ic("arrow",20)}</a></div></div>''',
 schema={"@context":"https://schema.org","@type":"Pharmacy","name":C.NAME,"telephone":"+1-"+C.PHONE,"address":{"@type":"PostalAddress","streetAddress":C.STREET,"addressLocality":"Vancouver","addressRegion":"BC","postalCode":C.POSTAL,"addressCountry":"CA"}})
 
 # Services
@@ -174,7 +180,7 @@ page("privacy.html","Privacy | Total Care Pharmacy","How Total Care Pharmacy han
  block("list","You can ask us to",["show you the information we have about you","correct something that is wrong","explain who has seen your information"])+P(f"To ask a question or raise a concern, call {C.PHONE} and ask for the pharmacy manager. You can also contact the Office of the Information and Privacy Commissioner for BC."),side()),cta=False)
 page("terms.html","Terms of use | Total Care Pharmacy","Terms for using the Total Care Pharmacy website.",head("Terms of use","A few things to know about this website.")+layout(
  P("The information on this site is general. It is not medical advice, and reading it does not replace speaking with a pharmacist, doctor or nurse.","Health programs, coverage and vaccine rules change. We try to keep pages current, but please confirm with us before you rely on them.","Do not use this website in an emergency. Call 9-1-1.",*(["A request sent through this site is not complete until we contact you to confirm it."] if ON else []),"Photos and video on this site are for illustration. They do not show our staff, our customers or our store.","The words, design and logo on this site belong to Total Care Pharmacy unless we say otherwise. Links to other sites are there to help you, and we do not control what is on them."),side()),cta=False)
-page("404.html","Page not found | Total Care Pharmacy","This page could not be found.",head("We cannot find that page","It may have moved. Try the menu above, or give us a call.",art="trail"))
+page("404.html","Page not found | Total Care Pharmacy","This page could not be found.",head("We cannot find that page","It may have moved. Try the menu above, or give us a call.",drawing="lost"))
 if C.BASE_URL:
     (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{C.BASE_URL}/{p.replace('index.html','')}</loc></url>" for p in PAGES if p!="404.html")+"</urlset>",encoding="utf8")
 print(len(PAGES),"pages built")
