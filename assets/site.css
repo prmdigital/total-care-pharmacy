@@ -89,3 +89,9 @@ body{padding-bottom:68px}.bar{display:grid;grid-template-columns:1.700fr 1fr 1fr
 @media print{.head,.util,.bar,footer,.side{display:none}}
 /* OAT card on the home page */
 .feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;margin-top:24px;background:#fff;border-radius:var(--R);box-shadow:0 0 0 1px var(--line);overflow:hidden}.feature>div:last-child{padding:28px clamp(24px,4vw,56px)}.feature h3{font-size:clamp(24px,2.4vw,30px);margin-bottom:8px}.feature p{color:var(--soft);max-width:560px}.feature .acts{margin-top:22px}@media(max-width:780px){.feature{grid-template-columns:minmax(0,1fr)}.feature>div:last-child{padding:20px 18px 24px}}
+/* device check: picture fills the OAT card, tablets use the space beside photos, very small phones get room for text */
+.feature>.live{align-self:end;box-shadow:0 -160px 0 var(--bg)}
+@media(min-width:661px) and (max-width:980px){.phead:not(.task) .wrap:has(.hpic){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px}.cta .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px}}
+@media(max-width:600px){.svc .cv{height:max(172px,100%)}}
+@media(max-width:359px){.phead h1{font-size:33px}.svc a>img,.svc .live,.arts a>img{width:92px}.arts a{grid-template-columns:92px minmax(0,1fr);column-gap:12px;padding-right:12px}.svc a>div{padding:14px 12px;min-width:0}.svc h3,.arts h3{font-size:19px}}
+@media(max-width:1180px){.nav{max-height:calc(100dvh - 122px)}}@media(max-width:780px){.nav{max-height:calc(100dvh - 190px)}}
