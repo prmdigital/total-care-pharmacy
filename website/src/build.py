@@ -8,7 +8,7 @@ from pages import ARTS, HOMEFAQ
 SRC=pathlib.Path(__file__).parent; OUT=pathlib.Path(os.environ.get("TEST_OUT",SRC.parent/"public")); A=OUT/"assets"; A.mkdir(parents=True,exist_ok=True)
 C.FORM_ENDPOINT=os.environ.get("TEST_FORM",C.FORM_ENDPOINT); ON=bool(C.FORM_ENDPOINT)  # ON: online forms. Off: call-us panels.
 (OUT/"services").mkdir(exist_ok=True); (OUT/"resources").mkdir(exist_ok=True)
-for f in("site.css","site.js","logo-label.svg"): shutil.copy(SRC/f,A/f)
+for f in("site.css","site.js","logo.webp","icon.png"): shutil.copy(SRC/f,A/f)
 (A/"illustrations").mkdir(exist_ok=True)
 # The drawings keep their original colours in src. The site palette is applied here, so it can change in one place.
 TINT={"07213a":"24302c","407c85":"3f8480","2f6670":"2c6663","1c4026":"1f4a36","133020":"163527","d56f2a":"bd5a30","8a4a26":"7a4a2e","b26a3c":"9c5a38","b8692f":"a8552f","cfdfe2":"d3e3de","c0d3d8":"c6dbd6","d6e0d2":"dde3d0","f4e1cf":"f3dfc6","e6eff1":"e8f0ec"}
@@ -26,7 +26,6 @@ for f in (SRC/"photos").glob("*.jpg"):
         im=Image.open(f).convert("RGB"); im.resize((640,round(640*im.height/im.width)),Image.LANCZOS).save(small,quality=74,optimize=True,progressive=True)
     except ImportError:
         print("Pillow is not installed, so small photos are full size:",f.name); shutil.copy(f,small)
-(A/"icon.svg").write_text((SRC/"logo-mark.svg").read_text(encoding="utf8"),encoding="utf8")
 TEL="tel:+1"+re.sub(r"\D","",C.PHONE); CAT=dict(CATS); BY={s["slug"]:s for s in S}; PAGES=[]
 NAV=[("index.html","Home"),("SERV","Services"),("vaccinations.html","Vaccinations"),("services/travel-health.html","Travel Health"),("services/compounding.html","Compounding"),("services/blister-packs.html","Blister Packaging"),("refill.html","Prescription Refills"),("transfer.html","Prescription Transfers"),("resources/index.html","Health Resources"),("about.html","About Us"),("contact.html","Contact")]
 # Refills and transfers have their own pages, and are listed with the services.
@@ -52,6 +51,8 @@ LIVE=json.loads((SRC/"illustrations"/"live"/"live.json").read_text(encoding="utf
 FOCUS={"card-vaccine":930,"card-travel":1900,"card-renewal":1060,"card-compound":1250,"card-blister":1250,"card-ailment":930,"card-oat":1100}  # what stays in view on phones
 CARD=dict(sizes="(max-width:600px) 220px, 400px",alt=False)  # the card title already names it
 def call(cls="btn",t=None): return f'<a class="{cls}" href="{TEL}">{ic("phone",20)}{t or "Talk to a Pharmacist"}</a>'
+# Address and phone in the header, and again under the links in the phone and tablet menu. Real hours show above the address once they are set.
+WHERE=f'<div class="where"><a href="{C.MAP_URL}"><i>{ic("pin",22)}</i><span>{"Visit us" if C.HOURS.startswith("Call") else C.HOURS}<b>{C.STREET}<em>, Vancouver</em></b></span></a><a href="{TEL}"><i>{ic("phone",22)}</i><span>Call us<b>{C.PHONE}</b></span></a></div>'
 def page(path,title,desc,body,cta=True,schema=None):
     r="../" if "/" in path else ""; L=lambda p:r+p
     mega="".join(f'<div><b>{n}</b><ul>'+"".join(f'<li><a href="{L(url(s))}">{s["name"]}</a></li>' for s in ALL if s["cat"]==k)+(f'<li><a href="{L("services/index.html")}">See every service</a></li>' if k=="substance" else "")+"</ul></div>" for k,n in CATS)
@@ -67,13 +68,12 @@ def page(path,title,desc,body,cta=True,schema=None):
     end=f'<section class="band cta"><div class="wrap duo">{pic("phonecall").replace("@/",r)}<div><h2>Talk to a Pharmacist</h2><p>Call {C.PHONE}, or come in and ask. You do not need an appointment to talk to us, and no question is too small.</p><div class="acts">{call("btn lt")}<a class="btn ol" href="{L("contact.html")}">Find us</a></div></div></div></section>' if cta else '<div style="height:40px"></div>'
     html=f'''<!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#1f4a36"><link rel="icon" href="{L("assets/icon.svg")}">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#1f4a36"><link rel="icon" href="{L("assets/icon.png")}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Gentium+Plus:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="{L("assets/site.css")}">{sch}</head>
 <body><a class="skip" href="#main">Skip to content</a>
-<div class="util"><div class="wrap"><a href="{C.MAP_URL}">{ic("pin",17)}{C.STREET}<span class="hide">, Vancouver</span></a><span class="hide">{ic("clock",17)}{C.HOURS}</span><a class="end" href="{TEL}">{ic("phone",17)}{C.PHONE}</a></div></div>
-<header class="head"><div class="wrap"><a class="logo" href="{L("index.html")}"><img src="{L("assets/logo-label.svg")}" width="256" height="52" alt="Total Care Pharmacy home"></a><button class="helpb hb" type="button" aria-haspopup="dialog">{ic("help",22)}Help</button>{call("btn talk")}<button class="burger" type="button" aria-expanded="false" aria-controls="nav">{ic("menu",22)}Menu</button></div><nav class="nav" id="nav" aria-label="Main"><div class="row">{nav}</div></nav></header>
+<header class="head"><div class="wrap"><a class="logo" href="{L("index.html")}"><img src="{L("assets/logo.webp")}" width="480" height="359" alt="Total Care Pharmacy home"></a>{WHERE}<button class="helpb hb" type="button" aria-haspopup="dialog">{ic("help",22)}Help</button>{call("btn talk")}<button class="burger" type="button" aria-expanded="false" aria-controls="nav">{ic("menu",22)}Menu</button></div><nav class="nav" id="nav" aria-label="Main"><div class="row">{nav}</div>{WHERE}</nav></header>
 <main id="main">{body.replace("@/",r)}{end}</main>
-<footer><div class="wrap"><div><a class="flogo" href="{L("index.html")}"><img src="{L("assets/logo-label.svg")}" width="236" height="48" alt="Total Care Pharmacy home"></a><p class="land">Community-rooted healthcare on East Hastings, for everyone.</p>{call("btn lt")}</div>
+<footer><div class="wrap"><div><a class="flogo" href="{L("index.html")}"><img src="{L("assets/logo.webp")}" width="480" height="359" alt="Total Care Pharmacy home"></a><p class="land">Community-rooted healthcare on East Hastings, for everyone.</p>{call("btn lt")}</div>
 <div><h2>Prescriptions and visits</h2><ul>{"".join(f'<li><a href="{L(h)}">{n}</a></li>' for h,n in [("refill.html","Prescription refills"),("transfer.html","Prescription transfers"),("book.html","Book a pharmacy service"),("vaccinations.html","Vaccinations"),("services/opioid-agonist-treatment.html","Opioid agonist treatment (OAT)"),("prescriptions.html","How prescriptions work")])}</ul></div>
 <div><h2>Total Care</h2><ul>{"".join(f'<li><a href="{L(h)}">{n}</a></li>' for h,n in [("services/index.html","All services"),("resources/index.html","Health resources"),("about.html","About us"),("careers.html","Work with us"),("contact.html","Contact")])}</ul></div>
 <div><h2>Visit or call</h2><ul><li><a href="{C.MAP_URL}">{C.STREET}<br>{C.CITY}<br>{C.POSTAL}</a></li><li><a href="{TEL}">{C.PHONE}</a></li><li style="color:#e4e8dc;padding:5px 0">{C.HOURS}</li></ul></div>
