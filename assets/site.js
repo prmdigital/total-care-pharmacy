@@ -26,9 +26,9 @@ const see=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle(
 const SLOW=.2,RIVER={gap:25,from:0,stones:[[1130,250,96],[1370,430,56],[880,470,40],[330,170,48]],wave:(x,t)=>60*Math.sin(x/1600*6.9+.4-t*SLOW)+18*Math.sin(x/190-t*SLOW*1.4)},
 GRAIN={gap:26,from:-150,up:true,stones:[[420,300,46],[860,640,30]],wave:(x,t)=>26*Math.sin(x/1200*6.3-t*SLOW)+9*Math.sin(x/140-t*SLOW*1.4)};
 rivers.forEach(sec=>{const band=sec.matches('.band'),up=band&&!sec.matches('.people'),{gap,from,wave,stones}=up?GRAIN:RIVER,cv=document.createElement('canvas'),c=cv.getContext('2d');
-let t=0,last=0,id=0,s=1,ox=0,oy=0,X=[],lines=[],st=[];cv.className='flow';cv.setAttribute('aria-hidden','true');
+let t=0,last=0,id=0,s=1,ox=0,oy=0,X=[],lines=[],st=[];cv.className='flow';cv.setAttribute('aria-hidden','true');let ink='#fff';
 const go=(m,x,y,x2,y2)=>up?(m?c.moveTo(y,x):c.quadraticCurveTo(y,x,y2,x2)):(m?c.moveTo(x,y):c.quadraticCurveTo(x,y,x2,y2));  // grain runs top to bottom
-const draw=()=>{const k=cv.width/sec.clientWidth,n=X.length-1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(s*k,0,0,s*k,ox*k,oy*k);c.lineWidth=1.6;c.strokeStyle=band?'#fff':'#c0d2d7';c.beginPath();
+const draw=()=>{const k=cv.width/sec.clientWidth,n=X.length-1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(s*k,0,0,s*k,ox*k,oy*k);c.lineWidth=1.6;c.strokeStyle=ink;c.beginPath();
 const w=X.map(x=>wave(x,t));
 for(const y of lines){go(1,X[0],y[0]+w[0]);for(let i=1;i<n;i++)go(0,X[i],y[i]+w[i],(X[i]+X[i+1])/2,(y[i]+w[i]+y[i+1]+w[i+1])/2)}
 for(const[cx,cy,r]of st){const y=cy+wave(cx,t)-wave(cx,0);up?(c.moveTo(y+r*.8,cx),c.arc(y,cx,r*.8,0,7)):(c.moveTo(cx+r*.8,y),c.arc(cx,y,r*.8,0,7))}c.stroke()};
@@ -39,5 +39,5 @@ X=[];for(let x=Math.floor(a0/25)*25-50;x<=a1+75;x+=25)X.push(x);
 st=stones;if(up){st=[];for(let q=Math.floor(b0/900);q<=Math.floor(b1/900);q++)for(const[cx,cy,r]of stones)st.push([cx,cy+q*900,r])}
 lines=[];for(let l=from+Math.floor((b0-240-from)/gap)*gap;l<=b1+240;l+=gap)lines.push(X.map(x=>l+st.reduce((y,[cx,cy,r])=>{const d=l+wave(cx,0)-cy;return y+(d<0?-1:1)*(Math.hypot(d,1.25*r)-Math.abs(d))*Math.exp(-(((x-cx)/(1.7*r))**2))},0)));draw()};
 const step=n=>{id=requestAnimationFrame(step);if(n-last<30)return;if(!root.classList.contains('calm')){t+=Math.min(n-last,60)/1000;draw()}last=n};
-sec.prepend(cv);sec.classList.add('wavy');new ResizeObserver(size).observe(sec);
+sec.prepend(cv);ink=getComputedStyle(cv).color;sec.classList.add('wavy');new ResizeObserver(size).observe(sec);
 new IntersectionObserver(([e])=>{cancelAnimationFrame(id);if(e.isIntersecting){last=performance.now();id=requestAnimationFrame(step)}}).observe(sec)})}
