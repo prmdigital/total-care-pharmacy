@@ -13,3 +13,4 @@ FORM_ENDPOINT = ""
 BASE_URL = ""
 # True keeps the site out of Google while details are being confirmed. Set to False at launch.
 PREVIEW = True
+HOME_ARTICLES = False  # True brings back the "Health knowledge for everyday life" cards on the home page
