@@ -94,9 +94,5 @@ body{padding-bottom:68px}.bar{display:grid;grid-template-columns:1.700fr 1fr 1fr
 @media(max-width:600px){.svc .cv{height:max(172px,100%)}}
 @media(max-width:359px){.phead h1{font-size:33px}.svc a>img,.svc .live,.arts a>img{width:92px}.arts a{grid-template-columns:92px minmax(0,1fr);column-gap:12px;padding-right:12px}.svc a>div{padding:14px 12px;min-width:0}.svc h3,.arts h3{font-size:19px}}
 @media(max-width:1180px){.nav{max-height:calc(100dvh - 78px)}}@media(max-width:780px){.nav{max-height:calc(100dvh - 146px)}}
-/* address and phone: in the header on computers, inside the menu on phones and tablets */
-.where{display:flex;gap:30px;margin-right:18px}.where a{display:flex;align-items:center;gap:11px;min-height:48px;text-decoration:none;white-space:nowrap}.where i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--mist);color:var(--forest);flex:none}.where span{font-size:15px;line-height:1.3;color:var(--soft)}.where b{display:block;font-size:17px;color:var(--ink)}.where a:hover b{text-decoration:underline;text-underline-offset:4px}.nav .where{display:none}
-@media(max-width:1180px){.head>.wrap .where{display:none}.nav .where{display:flex;flex-wrap:wrap;gap:12px 36px;margin:22px 4px 0}}
-.where em{font-style:normal}@media(max-width:359px){.where em{display:none}}
 @media(min-width:1181px) and (max-width:1240px){.row{font-size:14.600px}.row>a,.row>div>button{padding-inline:4px}.row{padding-inline:calc(var(--pad) - 4px)}}
 @media(max-width:1180px){.logo img{width:88px;height:66px}}
