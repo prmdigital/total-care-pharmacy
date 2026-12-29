@@ -16,7 +16,7 @@ def draw(name,W,H,stones,gap,wave,upright=False,sw=1.6):
             s+=f"C{c[0]:.0f} {c[1]:.0f} {d[0]:.0f} {d[1]:.0f} {b[0]:.0f} {b[1]:.0f}"
         paths.append(s)
     w,h=(H,W) if upright else (W,H); c="".join(f'<circle cx="{cy if upright else cx}" cy="{cx if upright else cy}" r="{r*.8:.0f}"/>' for cx,cy,r in stones)
-    for tone,col in dict(sand="#dccaa8",light="#ffffff").items():
+    for tone,col in dict(sand="#c0d2d7",light="#ffffff").items():
         (D/f"{name}-{tone}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" fill="none" stroke="{col}" stroke-width="{sw}"><path d="{"".join(paths)}"/>{c}</svg>')
 draw("river",1600,640,[(1130,250,96),(1370,430,56),(880,470,40),(330,170,48)],25,lambda x:60*np.sin(x/1600*6.9+.4)+18*np.sin(x/190))
 draw("grain",1200,900,[(420,300,46),(860,640,30)],26,lambda x:26*np.sin(x/1200*6.3)+9*np.sin(x/140),True)

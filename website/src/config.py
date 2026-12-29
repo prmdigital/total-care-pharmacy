@@ -1,6 +1,7 @@
 # Everything the pharmacy may need to change lives here. Edit, then run: python src/build.py
 NAME = "Total Care Pharmacy"
 PHONE = "604-200-1600"
+FAX = "604-200-1700"
 STREET = "410 East Hastings St"
 CITY = "Vancouver, British Columbia"
 POSTAL = "V6A 1P5"

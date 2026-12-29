@@ -28,7 +28,7 @@ GRAIN={gap:26,from:-150,up:true,stones:[[420,300,46],[860,640,30]],wave:(x,t)=>2
 rivers.forEach(sec=>{const band=sec.matches('.band'),up=band&&!sec.matches('.people'),{gap,from,wave,stones}=up?GRAIN:RIVER,cv=document.createElement('canvas'),c=cv.getContext('2d');
 let t=0,last=0,id=0,s=1,ox=0,oy=0,X=[],lines=[],st=[];cv.className='flow';cv.setAttribute('aria-hidden','true');
 const go=(m,x,y,x2,y2)=>up?(m?c.moveTo(y,x):c.quadraticCurveTo(y,x,y2,x2)):(m?c.moveTo(x,y):c.quadraticCurveTo(x,y,x2,y2));  // grain runs top to bottom
-const draw=()=>{const k=cv.width/sec.clientWidth,n=X.length-1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(s*k,0,0,s*k,ox*k,oy*k);c.lineWidth=1.6;c.strokeStyle=band?'#fff':'#dccaa8';c.beginPath();
+const draw=()=>{const k=cv.width/sec.clientWidth,n=X.length-1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(s*k,0,0,s*k,ox*k,oy*k);c.lineWidth=1.6;c.strokeStyle=band?'#fff':'#c0d2d7';c.beginPath();
 const w=X.map(x=>wave(x,t));
 for(const y of lines){go(1,X[0],y[0]+w[0]);for(let i=1;i<n;i++)go(0,X[i],y[i]+w[i],(X[i]+X[i+1])/2,(y[i]+w[i]+y[i+1]+w[i+1])/2)}
 for(const[cx,cy,r]of st){const y=cy+wave(cx,t)-wave(cx,0);up?(c.moveTo(y+r*.8,cx),c.arc(y,cx,r*.8,0,7)):(c.moveTo(cx+r*.8,y),c.arc(cx,y,r*.8,0,7))}c.stroke()};

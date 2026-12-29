@@ -47,7 +47,7 @@ dict(slug="naloxone-basics",art="firstaid",name="Naloxone: what to know",short="
 ("h","Where to get a kit"),("p","BC’s Take Home Naloxone program gives out free kits, including nasal spray, through participating pharmacies and many other sites. Ask us what we have today."),
 ("h","If you have lost someone"),("p","You do not have to carry it alone. Come and talk with us. If you are thinking about suicide, call or text 9-8-8 at any hour.")]),
 ]
-HOMEFAQ=[("Can anyone use this pharmacy?","Yes. We welcome people from every background and every community, whether you live around the corner or outside the city."),
-("How do I transfer my prescriptions to Total Care?","Call us or use the transfer form. We contact your previous pharmacy, so you do not have to."),
+HOMEFAQ=[("Can anyone use this pharmacy?","Yes. You do not need to live nearby, and it is fine if you have never been here before."),
+("How do I transfer my prescriptions to Total Care?","Tell us the name of your current pharmacy. We speak with them and take care of the rest."),
 ("Can I speak to a pharmacist privately?","Yes. Tell any staff member that you would like to talk in private. You do not have to say why."),
 ("What if I do not have my ID with me?","Come in anyway. There is often another way to look things up, and we can help you replace a missing card.")]
