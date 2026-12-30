@@ -41,8 +41,7 @@ HIGH={"switching":1515,"neighbours":675}  # photos with their own height. All ot
 PHOTOS=dict(listening="A pharmacist listening to an older man at a table in the pharmacy",walking="An older man carrying a pharmacy bag, walking with his daughter",doorstep="A delivery person handing a pharmacy bag to a woman at her door",neighbours="A pharmacist talking with people from the neighbourhood",switching="A pharmacist on the phone, checking a list of medicines",advice="A pharmacist showing a pill bottle to a customer",shelves="A pharmacist taking medicine from a shelf",pharmacist="A pharmacist reaching for a box on a shelf",choosing="Two people reading the label on a product",organizer="A weekly pill organizer",capsules="Orange and white capsules spilling from a bottle",monitor="A blood pressure cuff and monitor on an arm",vaccine="A bandage going on after a vaccine",mortar="Hands using a mortar and pestle",wheelchair="A woman walking with a man who is pushing a wheelchair",suitcase="Someone packing a suitcase",vancouver="Vancouver towers with mountains behind",
  delivery="A person handing over a parcel",consult="An older man talking with a health professional",ashtray="An ashtray full of cigarette ends",returns="Open pill bottles with tablets spilling out",vial="Gloved hands filling a syringe from a vial",flushot="A gloved hand giving a vaccine in the arm",glucose="Hands using a blood sugar meter",hands="Two people holding hands in support",phonecall="A woman smiling on a phone call",firstaid="An open first aid kit",planner="An open planner and a pen on a desk",reading="An open book, coffee and glasses",trail="A path through a green forest",river="A river winding through autumn trees in British Columbia",porch="A grandmother and her grandson on a porch",family="A family walking on a forest trail in autumn",gathering="A smiling group of people of all ages in front of a house",bottles="Medicine bottles in a row on a shelf",aisle="A pharmacist standing between tall shelves",clinic="A smiling health professional talking with a woman")
 # The photo for each service, on its card and its page.
-# Service photos. To add one, save it as src/photos/svc-<slug>.jpg (1200 x 900) and check its description here.
-# A service without a photo file shows no photo, and its page and card close up.
+# Made in Google Flow, one for each service. The small star in the corner is Google's mark, so it stays.
 SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy bag to a woman",
  "prescription-transfers":"A pharmacist on the phone at a computer",
  "prescription-delivery":"A courier handing a pharmacy bag to an older man at his door",
@@ -65,9 +64,7 @@ SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy ba
  "opioid-agonist-treatment":"A pharmacist and a man talking at a table"}
 PHOTOS.update({f"svc-{k}":v for k,v in SERVICE_PHOTOS.items()})
 LEAD={k:f"svc-{k}" for k in SERVICE_PHOTOS}
-has=lambda n:(SRC/"photos"/f"{n}.jpg").exists()
 def pic(n,cls="",lazy=True,sizes="(max-width:900px) 92vw, 600px",alt=True):
-    if not n or n.startswith("svc-") and not has(n): return ""
     return f'<img class="{cls} photo" src="@/assets/photos/{n}.jpg" srcset="@/assets/photos/{n}-640.jpg 640w, @/assets/photos/{n}.jpg 1200w" sizes="{sizes}" width="1200" height="{HIGH.get(n,900)}" alt="{PHOTOS[n] if alt else ""}"{" loading=lazy" if lazy else ""}>'
 def ill(n,cls="ill",lazy=True):  # decorative, the text beside it says the same
     # The whole drawing shows first. site.js swaps in the <template>, where the moving parts are separate pictures.
@@ -93,7 +90,7 @@ def page(path,title,desc,body,cta=True,schema=None):
     preview=f'<meta property="og:image" content="{C.BASE_URL}/assets/link-preview-1200x630.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if C.BASE_URL else ""
     if path=="404.html": canon+="<script>(()=>{const s=location.pathname.split('/'),r=location.hostname.endsWith('github.io')?2:1;if(location.protocol!='file:'&&s.length>r+1)location.replace(s.slice(0,r).join('/')+'/404.html')})()</script>"
     sch=f'<script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>' if schema else ""
-    end=f'<section class="band cta"><div class="wrap duo{" plain" if path.startswith("services/") else ""}">{"" if path.startswith("services/") else pic("phonecall").replace("@/",r)}<div><h2>Questions about your medicine?</h2><p>Call us or come in. You do not need an appointment, and no question is too small.</p><div class="acts">{call("btn lt")}<a class="btn ol" href="{L("contact.html")}">Contact us</a></div></div></div></section>' if cta else '<div style="height:40px"></div>'
+    end=f'<section class="band cta"><div class="wrap duo">{pic("phonecall").replace("@/",r)}<div><h2>Questions about your medicine?</h2><p>Call us or come in. You do not need an appointment, and no question is too small.</p><div class="acts">{call("btn lt")}<a class="btn ol" href="{L("contact.html")}">Contact us</a></div></div></div></section>' if cta else '<div style="height:40px"></div>'
     html=f'''<!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta name="theme-color" content="#011e39">{preview}<link rel="icon" href="{L("assets/favicon.ico")}?v=2" sizes="48x48"><link rel="icon" href="{L("assets/favicon.svg")}?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="{L("assets/apple-touch-icon.png")}?v=2"><link rel="manifest" href="{L("assets/site.webmanifest")}?v=2">
@@ -114,8 +111,7 @@ def page(path,title,desc,body,cta=True,schema=None):
     (OUT/path).write_text(html,encoding="utf8"); PAGES.append(path)
 def head(h1,lead,crumbs=(),art="reading",task=False,drawing=""):
     c="".join(f'<a href="@/{h}">{n}</a><span aria-hidden="true">/</span>' for h,n in [("index.html","Home"),*crumbs])
-    shot=ill(drawing,"hill",False) if drawing else pic(art,"hpic",False)
-    return f'<div class="phead{" task" if task else ""}{"" if shot else " plain"}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{shot}</div></div>'
+    return f'<div class="phead{" task" if task else ""}"><div class="wrap"><div><nav class="crumb" aria-label="Breadcrumb">{c}<span aria-current="page">{h1 if len(h1)<44 else "This page"}</span></nav><h1>{h1}</h1><p class="lead">{lead}</p></div>{ill(drawing,"hill",False) if drawing else pic(art,"hpic",False)}</div></div>'
 def faq(q,h="Questions people ask",art=""): return f'<section class="faq">'+(f'<div class="faqtop"><h2>{h}</h2>{ill(art)}</div>' if art else f'<h2>{h}</h2>')+"".join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a,b in q)+'</section>'
 DRAWN={"flu-shots":"vaccine","travel-health":"travel","compounding":"compound","blister-packs":"blister","prescription-refills":"renewal","minor-ailments":"ailment"}  # home page cards
 def svc(items,cls=""): return f'<div class="svc {cls}">'+"".join(f'<a href="@/{url(s)}">{ill("card-"+DRAWN[s["slug"]],"") if cls=="six" else pic(LEAD[s["slug"]],**CARD)}<div><h3>{s["name"]}</h3><p>{s["short"]}</p></div></a>' for s in items)+'</div>'
@@ -157,7 +153,7 @@ schema={"@context":"https://schema.org","@type":"Pharmacy","name":C.NAME,"teleph
 
 # Services
 page("services/index.html","Pharmacy services in Vancouver | Total Care Pharmacy","Flu shots, travel vaccinations, refills, transfers, blister packaging, compounding, opioid agonist treatment (OAT) and more at Total Care Pharmacy.",
- head("Services","Care for everyday health, for people from every background. If you do not see what you need, ask us.",art="")+'<div class="wrap" style="padding-bottom:50px">'+"".join(f'<section style="padding-top:52px"><h2 style="margin-bottom:22px">{n}</h2>{svc([s for s in ALL if s["cat"]==k])}</section>' for k,n in CATS)+'</div>')
+ head("Services","Care for everyday health, for people from every background. If you do not see what you need, ask us.",art="clinic")+'<div class="wrap" style="padding-bottom:50px">'+"".join(f'<section style="padding-top:52px"><h2 style="margin-bottom:22px">{n}</h2>{svc([s for s in ALL if s["cat"]==k])}</section>' for k,n in CATS)+'</div>')
 for s in S:
     same=[x for x in S if x["cat"]==s["cat"] and x is not s] or [BY["quit-smoking"],BY["medication-reviews"],BY["prescription-delivery"]]
     page(f'services/{s["slug"]}.html',f'{s["name"]} | Total Care Pharmacy Vancouver',s["short"]+" Total Care Pharmacy, East Hastings, Vancouver.",
