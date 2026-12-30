@@ -3,7 +3,7 @@ import asyncio, os, subprocess, tempfile, sys, pathlib, threading, functools, ht
 from urllib.parse import urljoin, urlparse
 from playwright.async_api import async_playwright
 PUB=pathlib.Path(__file__).parents[1]/"public"; MODE=sys.argv[1] if len(sys.argv)>1 else "all"; SHOT=sys.argv[2] if len(sys.argv)>2 else None
-SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html","vaccinations.html","services/over-the-counter-products.html","resources/safe-medication-storage.html","transfer.html","about.html","services/medical-supplies.html","contact.html","careers.html")
+SHOTS=("index.html","services/blister-packs.html","services/publicly-funded-vaccines.html","resources/index.html","refill.html","services/index.html","vaccinations.html","services/over-the-counter-products.html","resources/safe-medication-storage.html","transfer.html","about.html","services/medication-return.html","contact.html","careers.html")
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
     def send_error(s,code,*a,**k):  # like the live host: 404.html at any depth

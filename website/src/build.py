@@ -52,8 +52,6 @@ SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy ba
  "minor-ailments":"A pharmacist checking a rash on a man's forearm",
  "over-the-counter-products":"A pharmacist helping a father choose between two products",
  "quit-smoking":"A man breathing fresh air beside the sea",
- "home-monitoring":"A woman checking her blood pressure at her kitchen table",
- "medical-supplies":"A pharmacist adjusting a cane for an older man",
  "medication-return":"Hands dropping a medicine bottle into a collection bin",
  "flu-shots":"A pharmacist putting a bandage on a woman's arm",
  "routine-vaccinations":"A pharmacist talking with a mother and her adult daughter",

@@ -47,7 +47,10 @@ dict(slug="naloxone-basics",art="firstaid",name="Naloxone: what to know",short="
 ("h","Where to get a kit"),("p","BC’s Take Home Naloxone program gives out free kits, including nasal spray, through participating pharmacies and many other sites. Ask us what we have today."),
 ("h","If you have lost someone"),("p","You do not have to carry it alone. Come and talk with us. If you are thinking about suicide, call or text 9-8-8 at any hour.")]),
 ]
-HOMEFAQ=[("Can anyone use this pharmacy?","Yes. You do not need to live nearby, and it is fine if you have never been here before."),
-("How do I transfer my prescriptions to Total Care?","Tell us the name of your current pharmacy. We speak with them and take care of the rest."),
-("Can I speak to a pharmacist privately?","Yes. Tell any staff member that you would like to talk in private. You do not have to say why."),
-("What if I do not have my ID with me?","Come in anyway. There is often another way to look things up, and we can help you replace a missing card.")]
+# Real searches: each question follows Google's own suggestions for Canada (checked December 2026). Facts from HealthLink BC and the BC government.
+HOMEFAQ=[("Can a pharmacist in BC prescribe antibiotics?",'Sometimes. We can assess a simple bladder infection (UTI) and prescribe if you need it. Strep throat, ear and sinus infections need a doctor or nurse practitioner. <a href="services/minor-ailments.html">See the list</a>'),
+("How do I transfer my prescription to another pharmacy?",'Tell us the name of your current pharmacy and which medicines you take. We contact them and arrange the transfer, so you do not have to. <a href="transfer.html">Start a transfer</a>'),
+("Can a pharmacist renew a prescription without a doctor?",'Often, yes. Your condition should be stable and the prescription less than two years old. Some medicines cannot be renewed this way. <a href="services/prescription-renewals.html">How renewals work</a>'),
+("Is the flu shot free in BC?",'Yes, for everyone six months and older. It is offered each fall. Bring your Personal Health Number, and call first to check that we have it. <a href="services/flu-shots.html">About flu shots</a>'),
+("Do pharmacies deliver prescriptions?",'Many do, and so do we. We can bring medicine to your home or to another place that works for you. Call us to check your area. <a href="services/prescription-delivery.html">How delivery works</a>'),
+("What is a blister pack for medication?",'A card with your pills sorted by day and time. You can see what to take next, and whether you have already taken it. <a href="services/blister-packs.html">About blister packs</a>')]
