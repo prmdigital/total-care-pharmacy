@@ -41,7 +41,7 @@ async def one(ctx,sem,p):
 async def flows(br):
     g=await br.new_page(viewport={"width":1366,"height":900}); g.set_default_timeout(15000); out=[]
     ok=lambda n,v:(out.append((n,bool(v))),v or bad.append(("flow",n)))
-    await g.goto(B,wait_until="domcontentloaded"); ok("menu has all eleven pages",await g.locator(".row>*").count()==11); await g.click(".drop>button"); ok("services menu opens",await g.is_visible(".mega"))
+    await g.goto(B,wait_until="domcontentloaded"); ok("menu has Home, Services and About",await g.locator(".row>*").count()==3); await g.click(".drop>button"); ok("services menu opens",await g.is_visible(".mega"))
     if SHOT: await g.screenshot(path=f"{SHOT}/menu.png")
     await g.keyboard.press("Escape"); ok("Escape closes menu",not await g.is_visible(".mega"))
     await g.click(".helpb:visible"); ok("help overlay opens",await g.is_visible("dialog.help"))

@@ -31,7 +31,7 @@ for f in (SRC/"photos").glob("*.jpg"):
     except ImportError:
         print("Pillow is not installed, so small photos are full size:",f.name); shutil.copy(f,small)
 TEL="tel:+1"+re.sub(r"\D","",C.PHONE); CAT=dict(CATS); BY={s["slug"]:s for s in S}; PAGES=[]
-NAV=[("index.html","Home"),("SERV","Services"),("vaccinations.html","Vaccinations"),("services/travel-health.html","Travel Health"),("services/compounding.html","Compounding"),("services/blister-packs.html","Blister Packaging"),("refill.html","Prescription Refills"),("transfer.html","Prescription Transfers"),("resources/index.html","Health Resources"),("about.html","About Us"),("contact.html","Contact")]
+NAV=[("index.html","Home"),("SERV","Services"),("about.html","About Us")]  # every service is in the Services menu, and Contact and Health resources are in the footer
 # Refills and transfers have their own pages, and are listed with the services.
 TASKS=[dict(slug="prescription-refills",href="refill.html",cat="prescriptions",icon="pill",name="Prescription refills",short="Give us the number on your label and we will get it ready."),
  dict(slug="prescription-transfers",href="transfer.html",cat="prescriptions",icon="swap",name="Prescription transfers",short="We contact your previous pharmacy and arrange it for you.")]
@@ -41,7 +41,7 @@ HIGH={"switching":1515,"neighbours":675}  # photos with their own height. All ot
 PHOTOS=dict(listening="A pharmacist listening to an older man at a table in the pharmacy",walking="An older man carrying a pharmacy bag, walking with his daughter",doorstep="A delivery person handing a pharmacy bag to a woman at her door",neighbours="A pharmacist talking with people from the neighbourhood",switching="A pharmacist on the phone, checking a list of medicines",advice="A pharmacist showing a pill bottle to a customer",shelves="A pharmacist taking medicine from a shelf",pharmacist="A pharmacist reaching for a box on a shelf",choosing="Two people reading the label on a product",organizer="A weekly pill organizer",capsules="Orange and white capsules spilling from a bottle",monitor="A blood pressure cuff and monitor on an arm",vaccine="A bandage going on after a vaccine",mortar="Hands using a mortar and pestle",wheelchair="A woman walking with a man who is pushing a wheelchair",suitcase="Someone packing a suitcase",vancouver="Vancouver towers with mountains behind",
  delivery="A person handing over a parcel",consult="An older man talking with a health professional",ashtray="An ashtray full of cigarette ends",returns="Open pill bottles with tablets spilling out",vial="Gloved hands filling a syringe from a vial",flushot="A gloved hand giving a vaccine in the arm",glucose="Hands using a blood sugar meter",hands="Two people holding hands in support",phonecall="A woman smiling on a phone call",firstaid="An open first aid kit",planner="An open planner and a pen on a desk",reading="An open book, coffee and glasses",trail="A path through a green forest",river="A river winding through autumn trees in British Columbia",porch="A grandmother and her grandson on a porch",family="A family walking on a forest trail in autumn",gathering="A smiling group of people of all ages in front of a house",bottles="Medicine bottles in a row on a shelf",aisle="A pharmacist standing between tall shelves",clinic="A smiling health professional talking with a woman")
 # The photo for each service, on its card and its page.
-# Made in Google Flow, one for each service. The small star in the corner is Google's mark, so it stays.
+# One photo for each service. Those made in Google Flow keep Google's small star in the corner. Those made in Canva have no mark.
 SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy bag to a woman",
  "prescription-transfers":"A pharmacist on the phone at a computer",
  "prescription-delivery":"A courier handing a pharmacy bag to an older man at his door",
@@ -51,7 +51,6 @@ SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy ba
  "compounding":"A pharmacist mixing cream on a glass slab",
  "minor-ailments":"A pharmacist checking a rash on a man's forearm",
  "over-the-counter-products":"A pharmacist helping a father choose between two products",
- "blood-pressure-checks":"A pharmacist checking an older man's blood pressure",
  "quit-smoking":"A man breathing fresh air beside the sea",
  "home-monitoring":"A woman checking her blood pressure at her kitchen table",
  "medical-supplies":"A pharmacist adjusting a cane for an older man",
