@@ -63,7 +63,7 @@ SERVICE_PHOTOS={"prescription-refills":"A pharmacist handing a paper pharmacy ba
  "opioid-agonist-treatment":"A pharmacist and a man talking at a table"}
 PHOTOS.update({f"svc-{k}":v for k,v in SERVICE_PHOTOS.items()})
 LEAD={k:f"svc-{k}" for k in SERVICE_PHOTOS}
-def pic(n,cls="",lazy=True,sizes="(max-width:900px) 92vw, 600px",alt=True):
+def pic(n,cls="",lazy=True,sizes="(max-width:900px) 92vw, (min-width:1500px) 44vw, 600px",alt=True):
     return f'<img class="{cls} photo" src="@/assets/photos/{n}.jpg" srcset="@/assets/photos/{n}-640.jpg 640w, @/assets/photos/{n}.jpg 1200w" sizes="{sizes}" width="1200" height="{HIGH.get(n,900)}" alt="{PHOTOS[n] if alt else ""}"{" loading=lazy" if lazy else ""}>'
 def ill(n,cls="ill",lazy=True):  # decorative, the text beside it says the same
     # The whole drawing shows first. site.js swaps in the <template>, where the moving parts are separate pictures.
@@ -74,7 +74,7 @@ def ill(n,cls="ill",lazy=True):  # decorative, the text beside it says the same
     return f'<span class="live {cls}" style="{st}"><span class="cv">{pic_(n," loading=lazy" if lazy else "")}<template>{pic_(n+"-base")}{parts}</template></span></span>'
 LIVE=DRAW
 FOCUS={"card-vaccine":930,"card-travel":1900,"card-renewal":1060,"card-compound":1250,"card-blister":1250,"card-ailment":930,"card-oat":1100}  # what stays in view on phones
-CARD=dict(sizes="(max-width:600px) 220px, 400px",alt=False)  # the card title already names it
+CARD=dict(sizes="(max-width:600px) 220px, (min-width:1500px) 24vw, 400px",alt=False)  # the card title already names it
 def call(cls="btn",t=None): return f'<a class="{cls}" href="{TEL}">{ic("phone",20)}{t or "Call "+C.PHONE}</a>'
 def page(path,title,desc,body,cta=True,schema=None):
     r="../" if "/" in path else ""; L=lambda p:r+p
