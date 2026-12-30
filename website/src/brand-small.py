@@ -14,6 +14,6 @@ for src,out in(("logo.svg","logo-small.svg"),("logo-white.svg","logo-small-white
         keep="".join(p for p in parts if area(p)>=MIN)
         if keep: emblem.append((fill,keep))
     P=lambda L:"".join(f'<path fill="{f}" fill-rule="evenodd" d="{d}"/>' for f,d in L)
-    K=.70; top,bot=min(box),max(box); dy=945.8/2-(top+bot)/2*K; w=1320+(5080-1352)*K
-    (B/out).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 946" role="img" aria-label="Total Care Pharmacy"><title>Total Care Pharmacy</title>{P(emblem)}<g transform="translate({1320-1352*K:.1f} {dy:.1f}) scale({K})">{P(name)}</g></svg>',encoding="utf8")
+    K=.51; X=1365; top,bot=min(box),max(box); dy=945.8/2-(top+bot)/2*K; w=X+(5080-1352)*K
+    (B/out).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 946" role="img" aria-label="Total Care Pharmacy"><title>Total Care Pharmacy</title>{P(emblem)}<g transform="translate({X-1352*K:.1f} {dy:.1f}) scale({K})">{P(name)}</g></svg>',encoding="utf8")
     print(f"{w:.0f}x946",len(emblem),"emblem shapes,",(B/out).stat().st_size,"bytes")
