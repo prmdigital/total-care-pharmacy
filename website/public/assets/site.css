@@ -109,16 +109,16 @@ body{padding-bottom:68px}.bar{display:grid;grid-template-columns:1.700fr 1fr 1fr
 .say2{color:#dbe6ea;padding:7px 0}.split .fax{margin-top:14px}
 @media(max-width:980px){.row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){footer:after{height:130px;background-size:auto 130px}}
-/* Wide screens: the page grows with the window, keeping a small even margin, and text and photos grow a little with it.
-   --u is how much wider than a laptop the window is, up to 850px. */
-@media(min-width:1350px){:root{--u:clamp(0px,100vw - 1350px,850px);--pad:calc(48px + var(--u)*.08)}.wrap{max-width:2200px}
+/* Wide screens: the page grows a little with the window, up to 1480px of content, so it neither floats nor looks stretched.
+   --u is how much wider than a laptop the window is, up to 226px. */
+@media(min-width:1350px){:root{--u:clamp(0px,100vw - 1350px,226px);--pad:48px}.wrap{max-width:1576px}
 body{font-size:calc(17px + var(--u)*.002)}h1{font-size:calc(58px + var(--u)*.027)}h2{font-size:calc(40px + var(--u)*.013)}h3{font-size:calc(19px + var(--u)*.003)}
 .hero h1{max-width:11.5em}.hero p{font-size:calc(19.5px + var(--u)*.005)}.phead h1{font-size:calc(52px + var(--u)*.02);max-width:17em}.phead .lead{font-size:calc(19.5px + var(--u)*.004);max-width:32em}
 .duo h2+p,.change .under{font-size:calc(18.5px + var(--u)*.003)}.cta h2+p{max-width:32em}.svc p,.feature p,.walk p,.grid2 p,.steps p,.card p,.arts p{font-size:calc(16px + var(--u)*.0025)}.feature p{max-width:36em}
 .hero .wrap{gap:calc(56px + var(--u)*.06)}.film{aspect-ratio:auto;height:calc(480px + var(--u)*.22)}
 .phead .wrap{grid-template-columns:minmax(0,1fr) calc(440px + var(--u)*.2)}.cta .duo{grid-template-columns:calc(440px + var(--u)*.24) 1fr}.page{grid-template-columns:minmax(0,1fr) calc(340px + var(--u)*.1)}
-.help{margin-right:max(22px,var(--pad))}}
+}
 /* no single leftover box on a second row */
 @media(min-width:1350px){.main :is(.steps,.grid2,.values):has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}.main :is(.grid2,.values):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}
 .scene{height:calc(290px + var(--u)*.2)}.walk .ill{--face:calc(32px + var(--u)*.013)}}
-@media(min-width:1700px){.main :is(.steps,.grid2,.values):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1350px){.help{margin-right:max(48px,(100vw - 1480px)/2)}}
