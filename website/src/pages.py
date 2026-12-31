@@ -3,7 +3,7 @@ dict(slug="transfer-your-prescriptions",art="aisle",name="How prescription trans
 ("p","You can change pharmacies whenever you like. You do not need a reason, and you do not have to tell your old pharmacy yourself."),
 ("h","What we need from you"),("l",["Your full name and date of birth","Your Personal Health Number","The name of your current pharmacy","The medicines you want to transfer, or just say all of them"]),
 ("h","What we do"),("p","We contact your pharmacy, ask for the remaining refills, and enter them here. Then a pharmacist reads through your record so we know you before you arrive."),
-("h","Plan ahead for these"),("p","Some controlled medicines cannot simply be transferred, and may need a new prescription. Opioid agonist treatment has to be timed so you do not miss a dose or receive two. If either applies to you, call us before you run low."),
+("h","Plan ahead for these"),("p","A prescription with no refills left cannot be transferred, so ask your current pharmacy to renew it first. Controlled medicines can be transferred, but they take more planning. Opioid agonist treatment has to be timed so you do not miss a dose or receive two. If either applies to you, call us before you run low."),
 ("h","A good time to tidy up"),("p","A transfer is a natural moment to ask what each medicine is for, and whether you still need it.")]),
 dict(slug="preparing-for-travel-vaccinations",art="suitcase",name="Preparing for travel vaccinations",short="When to come in, what to bring and what to ask before a trip.",body=[
 ("p","The best time to talk about travel vaccines is before you pack. Some need several weeks to work, or more than one dose."),
