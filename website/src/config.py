@@ -6,7 +6,7 @@ STREET = "410 East Hastings St"
 CITY = "Vancouver, British Columbia"
 POSTAL = "V6A 1P5"
 HOURS = "Call us for today’s hours"      # TODO: e.g. "Mon to Fri, 9 am to 6 pm"
-MAP_URL = "https://www.google.com/maps/search/?api=1&query=410+East+Hastings+St%2C+Vancouver%2C+BC+V6A+1P5"
+MAP_URL = "https://www.google.com/maps?cid=16113487236679644128"  # the pharmacy's own Google Maps listing
 # Secure form service address. While this is empty the forms send nothing and tell people to call.
 FORM_ENDPOINT = ""
 # Live web address, e.g. "https://example.ca". Needed for canonical links and sitemap.xml.
